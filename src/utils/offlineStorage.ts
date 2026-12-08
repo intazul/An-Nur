@@ -42,6 +42,25 @@ export const DEFAULT_PROFILE: UserProfileData = {
     isha: '19:45',
     eveningReflection: '20:30',
   },
+  reminderPreferences: {
+    namazAlerts: true,
+    namazLeadMinutes: 0,
+    selectedPrayers: {
+      fajr: true,
+      dhuhr: true,
+      asr: true,
+      maghrib: true,
+      isha: true,
+      tahajjud: false,
+    },
+    dailyHadithAlert: true,
+    dailyHadithTime: '08:30',
+    dailyAyahAlert: true,
+    dailyAyahTime: '20:30',
+    specialEventReminders: true,
+    specialEventTime: '07:30',
+    soundChime: true,
+  },
   recitationLanguageMode: 'arabic',
   recitationLyricsLanguage: 'arabic',
   preferredUrduReciter: 'shamshad',
@@ -86,7 +105,24 @@ export function loadUserProfile(): UserProfileData {
   try {
     const raw = localStorage.getItem(PROFILE_KEY);
     if (!raw) return DEFAULT_PROFILE;
-    return enforceSingleRegionalLanguage({ ...DEFAULT_PROFILE, ...JSON.parse(raw) });
+    const parsed = JSON.parse(raw);
+    const merged: UserProfileData = {
+      ...DEFAULT_PROFILE,
+      ...parsed,
+      notificationTimes: {
+        ...DEFAULT_PROFILE.notificationTimes,
+        ...(parsed.notificationTimes || {}),
+      },
+      reminderPreferences: {
+        ...DEFAULT_PROFILE.reminderPreferences!,
+        ...(parsed.reminderPreferences || {}),
+        selectedPrayers: {
+          ...DEFAULT_PROFILE.reminderPreferences!.selectedPrayers,
+          ...(parsed.reminderPreferences?.selectedPrayers || {}),
+        },
+      },
+    };
+    return enforceSingleRegionalLanguage(merged);
   } catch {
     return DEFAULT_PROFILE;
   }

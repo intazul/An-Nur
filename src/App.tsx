@@ -27,6 +27,14 @@ import { IslamicCalendarView } from './components/IslamicCalendarView';
 import { IslamicDayDetailView } from './components/IslamicDayDetailView';
 import { RamadanSanctuaryView } from './components/RamadanSanctuaryView';
 import { SunnahDayTimelineView } from './components/SunnahDayTimelineView';
+import { RevelationChronologyView } from './components/RevelationChronologyView';
+import { RevelationVerseDetailView } from './components/RevelationVerseDetailView';
+import { NotificationCenterModal } from './components/NotificationCenterModal';
+import { PropheticFavoritesView } from './components/PropheticFavoritesView';
+import {
+  ChronologicalRevelationNode,
+  getChronologicalRevelationTimeline,
+} from './data/chronologicalRevelationTimeline';
 import { ALL_SURAHS } from './data/surahList';
 import {
   AudioBookmark,
@@ -77,7 +85,12 @@ import { getDailyPrayerTimes, isPrayerTickLocked, PrayerStatus } from './utils/p
 import { getAyahAudioUrlForLanguage } from './data/reciters';
 import { offlineSpeech } from './utils/offlineSpeechRecitation';
 import { audioClarity } from './utils/audioClarity';
-import { playGentleChime } from './utils/notifications';
+import {
+  AppNotificationPayload,
+  evaluateDueReminders,
+  playGentleChime,
+  subscribeNotificationToasts,
+} from './utils/notifications';
 import { useOnlineStatus } from './hooks/usePWA';
 
 type ActiveView =
@@ -100,7 +113,10 @@ type ActiveView =
   | 'islamic_calendar'
   | 'islamic_day_detail'
   | 'ramadan_sanctuary'
-  | 'sunnah_day';
+  | 'sunnah_day'
+  | 'revelation_timeline'
+  | 'revelation_detail'
+  | 'prophetic_favorites';
 
 export default function App() {
   // Active Screen
@@ -116,6 +132,10 @@ export default function App() {
   const [dayDetailJumpActive, setDayDetailJumpActive] = useState<boolean>(false);
   const [ramadanJumpActive, setRamadanJumpActive] = useState<boolean>(false);
   const [sunnahDayJumpActive, setSunnahDayJumpActive] = useState<boolean>(false);
+  const [revelationJumpActive, setRevelationJumpActive] = useState<boolean>(false);
+  const [propheticFavJumpActive, setPropheticFavJumpActive] = useState<boolean>(false);
+  const [selectedRevelationNode, setSelectedRevelationNode] =
+    useState<ChronologicalRevelationNode | null>(null);
   const [selectedCalendarDay, setSelectedCalendarDay] = useState<{
     year: number;
     month: number;
@@ -210,6 +230,9 @@ export default function App() {
 
   // New Feature Modals
   const [isPrayerTimesOpen, setIsPrayerTimesOpen] = useState(false);
+  const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
+  const [activeNotificationToast, setActiveNotificationToast] =
+    useState<AppNotificationPayload | null>(null);
 
   // Audio Bookmark Dialog State
   const [isBookmarkDialogOpen, setIsBookmarkDialogOpen] = useState(false);
@@ -236,6 +259,31 @@ export default function App() {
     }, 60000);
     return () => clearInterval(interval);
   }, []);
+
+  // Subscribe to in-app push toast alerts & evaluate scheduled Namaz / Hadith / Ayah / Event reminders every 20s
+  useEffect(() => {
+    let dismissTimer: ReturnType<typeof setTimeout> | null = null;
+    const unsubscribe = subscribeNotificationToasts((payload) => {
+      setActiveNotificationToast(payload);
+      if (dismissTimer) clearTimeout(dismissTimer);
+      dismissTimer = setTimeout(() => {
+        setActiveNotificationToast((curr) => (curr?.id === payload.id ? null : curr));
+      }, 9500);
+    });
+
+    return () => {
+      unsubscribe();
+      if (dismissTimer) clearTimeout(dismissTimer);
+    };
+  }, []);
+
+  useEffect(() => {
+    evaluateDueReminders(profile, prayerStatus);
+    const interval = setInterval(() => {
+      evaluateDueReminders(profile, prayerStatus);
+    }, 20000);
+    return () => clearInterval(interval);
+  }, [profile, prayerStatus]);
 
   // Load active Surah detail
   useEffect(() => {
@@ -1061,6 +1109,114 @@ export default function App() {
           </div>
         )}
 
+        {/* Interactive Push / Spiritual Reminder In-App Toast Banner */}
+        {activeNotificationToast && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="mx-3 mt-2 p-3 rounded-2xl border-[1.5px] border-[#D4AF37] bg-black text-white dark:bg-neutral-950 dark:text-white shadow-xl z-50 shrink-0 animate-in fade-in"
+          >
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 space-y-1">
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#E5C158]">
+                  <span>
+                    {activeNotificationToast.category === 'namaz'
+                      ? 'Namaz Alert'
+                      : activeNotificationToast.category === 'hadith'
+                      ? 'Hadith Reminder'
+                      : activeNotificationToast.category === 'ayah'
+                      ? "Qur'an Ayah"
+                      : 'Sacred Event'}
+                  </span>
+                  {activeNotificationToast.subtitle && (
+                    <span className="truncate opacity-85">
+                      · {activeNotificationToast.subtitle}
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs font-bold leading-snug">{activeNotificationToast.title}</p>
+                {activeNotificationToast.arabicSnippet && (
+                  <p
+                    dir="rtl"
+                    className="font-quran text-sm text-[#E5C158] [letter-spacing:0] leading-relaxed line-clamp-1"
+                  >
+                    {activeNotificationToast.arabicSnippet}
+                  </p>
+                )}
+                <p className="text-[11px] text-neutral-300 leading-relaxed line-clamp-2">
+                  {activeNotificationToast.body}
+                </p>
+              </div>
+              <button
+                onClick={() => setActiveNotificationToast(null)}
+                className="px-2 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-white shrink-0"
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="flex items-center gap-2 mt-2">
+              {activeNotificationToast.surahNumber && (
+                <button
+                  onClick={() => {
+                    const sNum = activeNotificationToast.surahNumber!;
+                    const aNum = activeNotificationToast.ayahNumber || 1;
+                    setActiveNotificationToast(null);
+                    setIsFavoriteReading(false);
+                    setCurrentSurahNumber(sNum);
+                    setTargetAyahOverride(aNum);
+                    setActiveAyahNumber(aNum);
+                    setStartInFullScreen(true);
+                    setActiveView('reading');
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#D4AF37] text-black text-[11px] font-bold active:scale-95"
+                >
+                  Open in Qur’an
+                </button>
+              )}
+              {activeNotificationToast.category === 'hadith' && (
+                <button
+                  onClick={() => {
+                    setActiveNotificationToast(null);
+                    setActiveView('hadith_library');
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#D4AF37] text-black text-[11px] font-bold active:scale-95"
+                >
+                  Open Hadith Library
+                </button>
+              )}
+              {activeNotificationToast.category === 'namaz' && (
+                <button
+                  onClick={() => {
+                    setActiveNotificationToast(null);
+                    setIsPrayerTimesOpen(true);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-[#D4AF37] text-black text-[11px] font-bold active:scale-95"
+                >
+                  View Prayer Schedule
+                </button>
+              )}
+              {activeNotificationToast.category === 'event' &&
+                activeNotificationToast.hijriMonth && (
+                  <button
+                    onClick={() => {
+                      setSelectedCalendarDay({
+                        year: activeNotificationToast.hijriYear || 1446,
+                        month: activeNotificationToast.hijriMonth!,
+                        day: activeNotificationToast.hijriDay || 1,
+                      });
+                      setActiveNotificationToast(null);
+                      setActiveView('islamic_day_detail');
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-white text-black text-[11px] font-bold active:scale-95"
+                  >
+                    Event Details
+                  </button>
+                )}
+            </div>
+          </div>
+        )}
+
         {/* Hidden Audio Reciter Element */}
         <audio
           ref={audioRef}
@@ -1186,6 +1342,9 @@ export default function App() {
             onOpenIslamicCalendar={() => setActiveView('islamic_calendar')}
             onOpenRamadanSanctuary={() => setActiveView('ramadan_sanctuary')}
             onOpenSunnahDay={() => setActiveView('sunnah_day')}
+            onOpenRevelationTimeline={() => setActiveView('revelation_timeline')}
+            onOpenNotifications={() => setIsNotificationCenterOpen(true)}
+            onOpenPropheticFavorites={() => setActiveView('prophetic_favorites')}
           />
         )}
 
@@ -1221,7 +1380,15 @@ export default function App() {
             onBackToDashboard={() => {
               setTargetAyahOverride(null);
               setInitialHifzMaskOverride(false);
-              if (sunnahDayJumpActive) {
+              if (propheticFavJumpActive) {
+                setPropheticFavJumpActive(false);
+                setIsFavoriteReading(false);
+                setActiveView('prophetic_favorites');
+              } else if (revelationJumpActive) {
+                setRevelationJumpActive(false);
+                setIsFavoriteReading(false);
+                setActiveView('revelation_detail');
+              } else if (sunnahDayJumpActive) {
                 setSunnahDayJumpActive(false);
                 setIsFavoriteReading(false);
                 setActiveView('sunnah_day');
@@ -1301,7 +1468,11 @@ export default function App() {
             playbackSpeed={playbackSpeed}
             repeatVerse={repeatVerse}
             onBackToDashboard={() => {
-              if (chronicleJumpActive) {
+              if (revelationJumpActive) {
+                setRevelationJumpActive(false);
+                setIsFavoriteReading(false);
+                setActiveView('revelation_detail');
+              } else if (chronicleJumpActive) {
                 setChronicleJumpActive(false);
                 setIsFavoriteReading(false);
                 setActiveView('islam_chronicle');
@@ -1679,6 +1850,86 @@ export default function App() {
             }}
           />
         )}
+
+        {/* 19. Chronological Revelation Golden Thread Timeline */}
+        {activeView === 'revelation_timeline' && (
+          <RevelationChronologyView
+            profile={profile}
+            onBackToDashboard={() => setActiveView('dashboard')}
+            onSelectVerseDetail={(node) => {
+              setSelectedRevelationNode(node);
+              setActiveView('revelation_detail');
+            }}
+          />
+        )}
+
+        {/* 19b. Dedicated New Tab: Chronological Verse Detail with Hadith & Tafsir */}
+        {activeView === 'revelation_detail' && selectedRevelationNode && (
+          <RevelationVerseDetailView
+            node={selectedRevelationNode}
+            allNodes={getChronologicalRevelationTimeline()}
+            profile={profile}
+            onBackToTimeline={() => setActiveView('revelation_timeline')}
+            onSelectNode={(node) => setSelectedRevelationNode(node)}
+            onOpenInReader={(surahNum, ayahNum) => {
+              setRevelationJumpActive(true);
+              setSunnahDayJumpActive(false);
+              setDayDetailJumpActive(false);
+              setRamadanJumpActive(false);
+              setCalendarJumpActive(false);
+              setChronicleJumpActive(false);
+              setTimelineJumpActive(false);
+              setHubJumpActive(false);
+              setInitialHifzMaskOverride(false);
+              setIsFavoriteReading(true);
+              setCurrentSurahNumber(surahNum);
+              setTargetAyahOverride(ayahNum);
+              setActiveAyahNumber(ayahNum);
+              setStartInFullScreen(true);
+              setActiveView('reading');
+            }}
+            onPlayAyahInReciter={(surahNum, ayahNum) => {
+              setRevelationJumpActive(true);
+              setSunnahDayJumpActive(false);
+              setDayDetailJumpActive(false);
+              setRamadanJumpActive(false);
+              setCalendarJumpActive(false);
+              setChronicleJumpActive(false);
+              setTimelineJumpActive(false);
+              setHubJumpActive(false);
+              setIsFavoriteReading(true);
+              setCurrentSurahNumber(surahNum);
+              setTargetAyahOverride(ayahNum);
+              setActiveView('recitation');
+              handlePlayAyahInReciter(ayahNum);
+            }}
+          />
+        )}
+
+        {/* 20. Prophetic Favorites Encyclopedia (Prophet Muhammad ﷺ & 15 Noble Prophets) */}
+        {activeView === 'prophetic_favorites' && (
+          <PropheticFavoritesView
+            onBackToDashboard={() => setActiveView('dashboard')}
+            onOpenAyahInReader={(surahNum, ayahNum) => {
+              setPropheticFavJumpActive(true);
+              setRevelationJumpActive(false);
+              setSunnahDayJumpActive(false);
+              setDayDetailJumpActive(false);
+              setRamadanJumpActive(false);
+              setCalendarJumpActive(false);
+              setChronicleJumpActive(false);
+              setTimelineJumpActive(false);
+              setHubJumpActive(false);
+              setInitialHifzMaskOverride(false);
+              setIsFavoriteReading(true);
+              setCurrentSurahNumber(surahNum);
+              setTargetAyahOverride(ayahNum);
+              setActiveAyahNumber(ayahNum);
+              setStartInFullScreen(true);
+              setActiveView('reading');
+            }}
+          />
+        )}
       </div>
 
       {/* Fallback Settings Sheet if triggered via legacy modal state */}
@@ -1761,6 +2012,8 @@ export default function App() {
         recitationSyncProgress={recitationSyncProgress}
         onRecitationSyncUpdate={setRecitationSyncProgress}
         initialTab={profileInitialTab}
+        prayerStatus={prayerStatus}
+        onOpenNotificationCenter={() => setIsNotificationCenterOpen(true)}
       />
 
       {/* Audio Bookmark Dialog */}
@@ -1802,6 +2055,18 @@ export default function App() {
         onUpdatePrayerStatus={(st) => setPrayerStatus(st)}
         onTogglePrayer={handleTogglePrayer}
         prayersRecord={imanRecord.prayers}
+        onOpenQibla={() => setActiveView('qibla')}
+        onOpenNotifications={() => setIsNotificationCenterOpen(true)}
+      />
+
+      {/* 2. Push Notifications & Reminders Center Modal */}
+      <NotificationCenterModal
+        isOpen={isNotificationCenterOpen}
+        onClose={() => setIsNotificationCenterOpen(false)}
+        profile={profile}
+        prayerStatus={prayerStatus}
+        onUpdateProfile={handleUpdateProfile}
+        onOpenPrayerSettings={() => setIsPrayerTimesOpen(true)}
       />
     </div>
   );

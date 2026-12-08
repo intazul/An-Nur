@@ -6,8 +6,18 @@
  * - Accurate year-round seasonal computation + high-latitude twilight safeguard
  */
 
-export type CalculationMethod = 'MWL' | 'ISNA' | 'Egypt' | 'Makkah' | 'Karachi';
+export type CalculationMethod =
+  | 'MWL'
+  | 'ISNA'
+  | 'Egypt'
+  | 'Makkah'
+  | 'Karachi'
+  | 'Jafari'
+  | 'Diyanet'
+  | 'JAKIM'
+  | 'Tehran';
 export type AsrMethod = 'Standard' | 'Hanafi';
+export type PrayerSchool = 'Hanafi' | 'Shafii' | 'Maliki' | 'Hanbali' | 'Jafari';
 
 export interface PrayerTimeItem {
   id: 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha' | 'tahajjud';
@@ -28,6 +38,7 @@ export interface PrayerStatus {
   locationName: string;
   method: CalculationMethod;
   asrMethod: AsrMethod;
+  school?: PrayerSchool;
   cityId?: string;
   lat?: number;
   lng?: number;
@@ -49,6 +60,7 @@ export interface SavedPrayerLocation {
   timezone?: string;
   method: CalculationMethod;
   asrMethod: AsrMethod;
+  school?: PrayerSchool;
 }
 
 export interface SeasonalPrayerRow {
@@ -82,19 +94,107 @@ const DEFAULT_LOCATION: SavedPrayerLocation = {
   timezone: 'Asia/Kolkata',
   method: 'Karachi',
   asrMethod: 'Hanafi',
+  school: 'Hanafi',
 };
 
-// Method parameters: Fajr twilight angle, Isha twilight angle or fixed minutes after Maghrib
+// Method parameters: Fajr twilight angle, Isha twilight angle or fixed minutes after Maghrib, optional Maghrib solar depression
 export const METHOD_PARAMS: Record<
   CalculationMethod,
-  { fajrAngle: number; ishaAngle: number; ishaMinutes?: number; label: string }
+  { fajrAngle: number; ishaAngle: number; ishaMinutes?: number; maghribAngle?: number; label: string }
 > = {
   MWL: { fajrAngle: 18.0, ishaAngle: 17.0, label: 'Muslim World League (18° / 17°)' },
   ISNA: { fajrAngle: 15.0, ishaAngle: 15.0, label: 'ISNA North America (15° / 15°)' },
   Egypt: { fajrAngle: 19.5, ishaAngle: 17.5, label: 'Egyptian General Authority (19.5° / 17.5°)' },
   Makkah: { fajrAngle: 18.5, ishaAngle: 0, ishaMinutes: 90, label: 'Umm Al-Qura, Makkah (18.5° / 90m)' },
   Karachi: { fajrAngle: 18.0, ishaAngle: 18.0, label: 'Univ. of Islamic Sciences, Karachi (18° / 18°)' },
+  Diyanet: { fajrAngle: 18.0, ishaAngle: 17.0, label: 'Diyanet İşleri Başkanlığı, Turkey (18° / 17°)' },
+  JAKIM: { fajrAngle: 20.0, ishaAngle: 18.0, label: 'JAKIM Malaysia / SE Asia (20° / 18°)' },
+  Jafari: { fajrAngle: 16.0, ishaAngle: 14.0, maghribAngle: 4.0, label: "Shia Ithna-Ashari (Ja'fari, Qom 16° / 4° / 14°)" },
+  Tehran: { fajrAngle: 17.7, ishaAngle: 14.0, maghribAngle: 4.5, label: 'Inst. of Geophysics, Univ. of Tehran (17.7° / 4.5° / 14°)' },
 };
+
+export interface PrayerSchoolMeta {
+  id: PrayerSchool;
+  name: string;
+  shortName: string;
+  arabicName: string;
+  asrRule: string;
+  maghribRule: string;
+  recommendedMethod: CalculationMethod;
+  asrMethod: AsrMethod;
+  summary: string;
+}
+
+export const PRAYER_SCHOOL_META: Record<PrayerSchool, PrayerSchoolMeta> = {
+  Hanafi: {
+    id: 'Hanafi',
+    name: 'Hanafi',
+    shortName: 'Hanafi',
+    arabicName: 'الحَنَفِيّ',
+    asrRule: '2× object shadow + noon shadow',
+    maghribRule: 'True sunset (-0.833° solar disc)',
+    recommendedMethod: 'Karachi',
+    asrMethod: 'Hanafi',
+    summary: 'Later Asr start when every object’s shadow reaches twice its height beyond its zenith shadow.',
+  },
+  Shafii: {
+    id: 'Shafii',
+    name: "Shafi'i",
+    shortName: "Shafi'i",
+    arabicName: 'الشَّافِعِيّ',
+    asrRule: '1× object shadow + noon shadow',
+    maghribRule: 'True sunset (-0.833° solar disc)',
+    recommendedMethod: 'MWL',
+    asrMethod: 'Standard',
+    summary: 'Jumhur standard Asr when an object’s shadow equals 1× its height beyond zenith; widely used across SE Asia, Levant & East Africa.',
+  },
+  Maliki: {
+    id: 'Maliki',
+    name: 'Maliki',
+    shortName: 'Maliki',
+    arabicName: 'المَالِكِيّ',
+    asrRule: '1× object shadow + noon shadow',
+    maghribRule: 'True sunset (-0.833° solar disc)',
+    recommendedMethod: 'Egypt',
+    asrMethod: 'Standard',
+    summary: 'Standard 1× shadow Asr paired with early dawn twilight (19.5° Fajr) followed across North & West Africa.',
+  },
+  Hanbali: {
+    id: 'Hanbali',
+    name: 'Hanbali',
+    shortName: 'Hanbali',
+    arabicName: 'الحَنْبَلِيّ',
+    asrRule: '1× object shadow + noon shadow',
+    maghribRule: 'True sunset (-0.833° solar disc)',
+    recommendedMethod: 'Makkah',
+    asrMethod: 'Standard',
+    summary: 'Standard 1× shadow Asr paired with Umm Al-Qura Makkah calculation (18.5° Fajr, Isha 90m after Maghrib).',
+  },
+  Jafari: {
+    id: 'Jafari',
+    name: "Ja'fari",
+    shortName: "Ja'fari",
+    arabicName: 'الجَعْفَرِيّ',
+    asrRule: '1× object shadow + noon shadow',
+    maghribRule: 'Disappearance of eastern redness (4°)',
+    recommendedMethod: 'Jafari',
+    asrMethod: 'Standard',
+    summary: 'Ithna-Ashari fiqh: Fajr 16°, standard 1× Asr, Maghrib upon fading of eastern horizon redness (~4° below horizon), Isha 14°.',
+  },
+};
+
+export function resolveSchoolDefaults(school: PrayerSchool): {
+  asrMethod: AsrMethod;
+  recommendedMethod: CalculationMethod;
+  forcedMethod?: CalculationMethod;
+} {
+  const meta = PRAYER_SCHOOL_META[school];
+  return {
+    asrMethod: meta.asrMethod,
+    recommendedMethod: meta.recommendedMethod,
+    forcedMethod: school === 'Jafari' ? 'Jafari' : undefined,
+  };
+}
 
 // Trigonometric helpers in degrees
 const rad = (d: number) => (d * Math.PI) / 180;
@@ -285,15 +385,18 @@ export function resolveLocationClock(
 export function getRecommendedMethodForLocation(
   country?: string,
   region?: string
-): { method: CalculationMethod; asrMethod: AsrMethod } {
+): { method: CalculationMethod; asrMethod: AsrMethod; school: PrayerSchool } {
   const c = (country || '').toLowerCase();
   const r = (region || '').toLowerCase();
 
   if (c === 'india' || c === 'pakistan' || c === 'bangladesh' || c === 'afghanistan') {
-    return { method: 'Karachi', asrMethod: 'Hanafi' };
+    return { method: 'Karachi', asrMethod: 'Hanafi', school: 'Hanafi' };
+  }
+  if (c === 'malaysia' || c === 'indonesia' || c === 'singapore' || c === 'brunei') {
+    return { method: 'JAKIM', asrMethod: 'Standard', school: 'Shafii' };
   }
   if (c === 'sri lanka' || c === 'maldives' || c === 'nepal' || c === 'bhutan') {
-    return { method: 'Karachi', asrMethod: 'Standard' };
+    return { method: 'Karachi', asrMethod: 'Standard', school: 'Shafii' };
   }
   if (
     c === 'saudi arabia' ||
@@ -304,18 +407,27 @@ export function getRecommendedMethodForLocation(
     c === 'bahrain' ||
     c === 'yemen'
   ) {
-    return { method: 'Makkah', asrMethod: 'Standard' };
+    return { method: 'Makkah', asrMethod: 'Standard', school: 'Hanbali' };
+  }
+  if (c === 'iran') {
+    return { method: 'Tehran', asrMethod: 'Standard', school: 'Jafari' };
   }
   if (r === 'north america' || c === 'united states' || c === 'canada') {
-    return { method: 'ISNA', asrMethod: 'Standard' };
+    return { method: 'ISNA', asrMethod: 'Standard', school: 'Shafii' };
   }
-  if (r === 'africa' || c === 'egypt' || c === 'jordan' || c === 'palestine' || c === 'syria' || c === 'lebanon' || c === 'iraq') {
-    return { method: 'Egypt', asrMethod: 'Standard' };
+  if (r === 'africa' || c === 'egypt' || c === 'morocco' || c === 'algeria' || c === 'tunisia' || c === 'libya') {
+    return { method: 'Egypt', asrMethod: 'Standard', school: 'Maliki' };
   }
-  if (c === 'turkey' || r === 'central asia') {
-    return { method: 'MWL', asrMethod: 'Hanafi' };
+  if (c === 'jordan' || c === 'palestine' || c === 'syria' || c === 'lebanon' || c === 'iraq') {
+    return { method: 'Egypt', asrMethod: 'Standard', school: 'Shafii' };
   }
-  return { method: 'MWL', asrMethod: 'Standard' };
+  if (c === 'turkey') {
+    return { method: 'Diyanet', asrMethod: 'Hanafi', school: 'Hanafi' };
+  }
+  if (r === 'central asia') {
+    return { method: 'MWL', asrMethod: 'Hanafi', school: 'Hanafi' };
+  }
+  return { method: 'MWL', asrMethod: 'Standard', school: 'Shafii' };
 }
 
 /**
@@ -340,7 +452,8 @@ function computeDailyMinutes(
   tahajjud: number;
 } {
   const jd0 = getJulianDay(year, month, day) - longitude / 360;
-  const { fajrAngle, ishaAngle, ishaMinutes } = METHOD_PARAMS[method];
+  const params = METHOD_PARAMS[method] || METHOD_PARAMS.Karachi;
+  const { fajrAngle, ishaAngle, ishaMinutes, maghribAngle } = params;
 
   const solveSunAngleHourDeltaHours = (sunAltitudeDeg: number, dayFraction: number, isMorning: boolean): number | null => {
     const { declination } = getSunCoordinates(jd0 + dayFraction);
@@ -367,7 +480,15 @@ function computeDailyMinutes(
   const ssDelta1 = solveSunAngleHourDeltaHours(-0.833, 0.75, false);
 
   const sunriseMinutes = srDelta1 !== null ? solarNoon + srDelta1 * 60 : 6 * 60;
-  const maghribMinutes = ssDelta1 !== null ? solarNoon + ssDelta1 * 60 : 18 * 60;
+  const sunsetMinutes = ssDelta1 !== null ? solarNoon + ssDelta1 * 60 : 18 * 60;
+
+  // Maghrib: sunset for Sunni schools (-0.833°), or eastern twilight depression (e.g. 4° Ja'fari / 4.5° Tehran)
+  let maghribMinutes = sunsetMinutes;
+  if (maghribAngle && maghribAngle > 0) {
+    const maghribDelta = solveSunAngleHourDeltaHours(-maghribAngle, 0.76, false);
+    maghribMinutes =
+      maghribDelta !== null ? solarNoon + maghribDelta * 60 : sunsetMinutes + Math.round(maghribAngle * 4);
+  }
 
   // Dhuhr: true solar noon + 1 min safety margin for zenith crossing
   const dhuhrMinutes = solarNoon + 1;
@@ -437,7 +558,8 @@ export function calculatePrecisePrayerTimes(
   asrMethod: AsrMethod = 'Hanafi',
   locationName: string = 'New Delhi, India',
   timezone?: string,
-  cityId?: string
+  cityId?: string,
+  school?: PrayerSchool
 ): PrayerStatus {
   const clock = resolveLocationClock(date, timezone, longitude);
   const computed = computeDailyMinutes(
@@ -517,6 +639,7 @@ export function calculatePrecisePrayerTimes(
     locationName,
     method,
     asrMethod,
+    school: school || (method === 'Jafari' || method === 'Tehran' ? 'Jafari' : asrMethod === 'Hanafi' ? 'Hanafi' : 'Shafii'),
     cityId,
     lat: latitude,
     lng: longitude,
@@ -541,7 +664,8 @@ export function calculatePrayerTimesForCivilDate(
   asrMethod: AsrMethod,
   locationName: string,
   timezone?: string,
-  cityId?: string
+  cityId?: string,
+  school?: PrayerSchool
 ): PrayerStatus {
   const [yStr, mStr, dStr] = dateISO.split('-');
   const y = Number(yStr) || new Date().getFullYear();
@@ -645,6 +769,7 @@ export function calculatePrayerTimesForCivilDate(
     locationName,
     method,
     asrMethod,
+    school: school || (method === 'Jafari' || method === 'Tehran' ? 'Jafari' : asrMethod === 'Hanafi' ? 'Hanafi' : 'Shafii'),
     cityId,
     lat: latitude,
     lng: longitude,
@@ -656,6 +781,58 @@ export function calculatePrayerTimesForCivilDate(
     daylightMinutes: Math.max(0, Math.round(computed.maghrib - computed.sunrise)),
     fastingSpanMinutes: Math.max(0, Math.round(computed.maghrib - computed.fajr)),
   };
+}
+
+/**
+ * Side-by-side comparison across all 5 Schools of Thought (Hanafi, Shafi'i, Maliki, Hanbali, Ja'fari)
+ */
+export interface SchoolPrayerComparisonRow {
+  school: PrayerSchool;
+  meta: PrayerSchoolMeta;
+  methodUsed: CalculationMethod;
+  asrMethodUsed: AsrMethod;
+  status: PrayerStatus;
+}
+
+export function comparePrayerTimesAcrossSchools(
+  latitude: number,
+  longitude: number,
+  date: Date = new Date(),
+  baseMethod: CalculationMethod = 'MWL',
+  locationName: string = 'Local',
+  timezone?: string,
+  cityId?: string
+): SchoolPrayerComparisonRow[] {
+  const schools: PrayerSchool[] = ['Hanafi', 'Shafii', 'Maliki', 'Hanbali', 'Jafari'];
+  return schools.map((school) => {
+    const meta = PRAYER_SCHOOL_META[school];
+    // For Sunni schools, preserve user's local authority when appropriate or use school's canonical authority in comparison
+    const methodUsed: CalculationMethod =
+      school === 'Jafari'
+        ? baseMethod === 'Tehran'
+          ? 'Tehran'
+          : 'Jafari'
+        : school === 'Hanbali'
+        ? 'Makkah'
+        : school === 'Maliki'
+        ? 'Egypt'
+        : baseMethod === 'Jafari' || baseMethod === 'Tehran'
+        ? meta.recommendedMethod
+        : baseMethod;
+    const asrMethodUsed: AsrMethod = meta.asrMethod;
+    const status = calculatePrecisePrayerTimes(
+      latitude,
+      longitude,
+      date,
+      methodUsed,
+      asrMethodUsed,
+      locationName,
+      timezone,
+      cityId,
+      school
+    );
+    return { school, meta, methodUsed, asrMethodUsed, status };
+  });
 }
 
 /**
@@ -724,6 +901,15 @@ export function getSavedPrayerLocation(): SavedPrayerLocation {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (typeof parsed.lat === 'number' && typeof parsed.lng === 'number') {
+        const method: CalculationMethod = parsed.method || 'Karachi';
+        const asrMethod: AsrMethod = parsed.asrMethod || 'Hanafi';
+        const inferredSchool: PrayerSchool =
+          parsed.school ||
+          (method === 'Jafari' || method === 'Tehran'
+            ? 'Jafari'
+            : asrMethod === 'Hanafi'
+            ? 'Hanafi'
+            : 'Shafii');
         return {
           cityId: parsed.cityId,
           lat: parsed.lat,
@@ -731,8 +917,9 @@ export function getSavedPrayerLocation(): SavedPrayerLocation {
           name: parsed.name || 'Saved Location',
           country: parsed.country,
           timezone: parsed.timezone,
-          method: parsed.method || 'Karachi',
-          asrMethod: parsed.asrMethod || 'Hanafi',
+          method,
+          asrMethod,
+          school: inferredSchool,
         };
       }
     }
@@ -769,7 +956,9 @@ export function getDailyPrayerTimes(
       saved.method || 'MWL',
       saved.asrMethod || 'Standard',
       locationName || 'Local',
-      timezone
+      timezone,
+      undefined,
+      saved.school
     );
   }
 
@@ -782,7 +971,8 @@ export function getDailyPrayerTimes(
     saved.asrMethod,
     saved.name,
     saved.timezone,
-    saved.cityId
+    saved.cityId,
+    saved.school
   );
 }
 

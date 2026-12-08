@@ -16,10 +16,12 @@ import {
   Layers,
   Moon,
   Lock,
+  Bell,
+  Heart,
 } from 'lucide-react';
 import { FluidCircle } from './FluidCircle';
 import { DailyPrayers, ImanDayRecord, LastReadPosition, UserProfileData } from '../types/quran';
-import { isPrayerTickLocked, PrayerStatus } from '../utils/prayerTimes';
+import { isPrayerTickLocked, PRAYER_SCHOOL_META, PrayerStatus } from '../utils/prayerTimes';
 import { calculateImanBreakdown } from '../utils/imanScore';
 import { getRamadanStatus } from '../utils/hijriCalendar';
 import { loadRamadanLedger, summarizeRamadanLedger } from '../utils/ramadanLedger';
@@ -51,6 +53,9 @@ interface AndroidDashboardProps {
   onOpenIslamicCalendar: () => void;
   onOpenRamadanSanctuary?: () => void;
   onOpenSunnahDay?: () => void;
+  onOpenRevelationTimeline?: () => void;
+  onOpenNotifications?: () => void;
+  onOpenPropheticFavorites?: () => void;
 }
 
 export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
@@ -77,11 +82,16 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
   onOpenIslamicCalendar,
   onOpenRamadanSanctuary,
   onOpenSunnahDay,
+  onOpenRevelationTimeline,
+  onOpenNotifications,
+  onOpenPropheticFavorites,
 }) => {
   const imanBreakdown = calculateImanBreakdown(imanRecord, profile);
   const completedCount = imanBreakdown.completedFard;
   const totalImanPercent = imanBreakdown.totalPercent;
   const favCount = (profile.favoriteSurahs || []).length;
+  const activeSchoolLabel =
+    PRAYER_SCHOOL_META[prayerStatus.school || 'Hanafi']?.shortName || prayerStatus.asrMethod;
 
   const ramadanStatus = useMemo(
     () => getRamadanStatus(profile, new Date()),
@@ -135,6 +145,17 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
                 : ramadanStatus.todayHijri.shortLabel}
             </span>
           </button>
+
+          {onOpenNotifications && (
+            <button
+              onClick={onOpenNotifications}
+              className="btn-monolith min-h-[40px] min-w-[38px] rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-center relative"
+              title="Namaz, Hadith, Ayah & Event Push Notifications"
+              aria-label="Push Notifications"
+            >
+              <Bell className="w-[16px] h-[16px] stroke-[2]" />
+            </button>
+          )}
 
           <button
             onClick={onOpenQibla}
@@ -224,12 +245,12 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
           {onOpenPrayerTimes && (
             <button
               onClick={onOpenPrayerTimes}
-              className="btn-monolith flex items-center gap-1 px-2.5 py-1 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-[11px] font-semibold truncate max-w-[68%] active:scale-95"
-              title="Change city or view seasonal prayer times"
+              className="btn-monolith flex items-center gap-1 px-2.5 py-1 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-[11px] font-semibold truncate max-w-[70%] active:scale-95"
+              title="Switch school of thought (Hanafi, Shafi'i, Maliki, Hanbali, Ja'fari) or city prayer times"
             >
               <Clock className="w-3 h-3 shrink-0" />
               <span className="truncate tabular-nums">
-                {prayerStatus.locationName.split(',')[0]} · {prayerStatus.nextPrayer?.name} in{' '}
+                {prayerStatus.locationName.split(',')[0]} · {activeSchoolLabel} · {prayerStatus.nextPrayer?.name} in{' '}
                 {prayerStatus.timeUntilNext}
               </span>
               <ChevronRight className="w-3 h-3 shrink-0" />
@@ -562,6 +583,62 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
                 </div>
                 <span className="text-[10.5px] font-semibold text-black/70 dark:text-white/70 block truncate mt-0.5">
                   Live Daily Routine · Duas · Favorite Surahs · Hadiths
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-black dark:text-white shrink-0 group-hover:translate-x-1 transition-transform duration-200" />
+          </button>
+        )}
+
+        {onOpenRevelationTimeline && (
+          <button
+            onClick={onOpenRevelationTimeline}
+            className="btn-monolith group w-full min-h-[62px] px-4 py-3.5 rounded-2xl border-[1.5px] border-[#C59B27] bg-gradient-to-r from-[#FFFDF7] via-white to-[#FFF9E8] dark:from-[#161205] dark:via-black dark:to-[#120E04] text-black dark:text-white shadow-[0_3px_0_0_#C59B27] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 text-left"
+            title="Walk the Chronological Golden Thread of How Every Qur'anic Verse Came Down"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-[#D4AF37] text-black flex items-center justify-center shrink-0 relative group-hover:scale-105 transition-transform duration-200 shadow-[0_0_10px_rgba(212,175,55,0.45)]">
+                <Sparkles className="w-4 h-4 stroke-[2.2]" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-black dark:text-white truncate">
+                    Chronological Revelation
+                  </span>
+                  <span className="text-[10px] font-bold text-[#9A7214] dark:text-[#E5C158] shrink-0">
+                    Golden Thread
+                  </span>
+                </div>
+                <span className="text-[10.5px] font-semibold text-black/70 dark:text-white/70 block truncate mt-0.5">
+                  First Verse (96:1) to Last · Why Revealed · Hadith &amp; Tafsir
+                </span>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 text-[#9A7214] dark:text-[#E5C158] shrink-0 group-hover:translate-x-1 transition-transform duration-200" />
+          </button>
+        )}
+
+        {onOpenPropheticFavorites && (
+          <button
+            onClick={onOpenPropheticFavorites}
+            className="btn-monolith group w-full min-h-[62px] px-4 py-3.5 rounded-2xl border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white shadow-[0_3px_0_0_#000000] dark:shadow-[0_3px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 text-left"
+            title="Every Beloved Food, Scent, Possessions & Tiny Habit of Prophet Muhammad ﷺ and 15 Noble Prophets"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                <Heart className="w-4 h-4 stroke-[2.2] text-[#D4AF37]" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-black dark:text-white truncate">
+                    Prophets’ Favorite Things
+                  </span>
+                  <span className="text-[10px] font-bold text-[#9A7214] dark:text-[#E5C158] shrink-0">
+                    ﷺ &amp; 15 Prophets
+                  </span>
+                </div>
+                <span className="text-[10.5px] font-semibold text-black/70 dark:text-white/70 block truncate mt-0.5">
+                  Foods · Scents · Clothes · Tiny Habits · Sahih Sources
                 </span>
               </div>
             </div>

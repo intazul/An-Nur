@@ -81,17 +81,26 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "d41d8cd98f00b204e9800998ecf8427e"
   }, {
     "url": "index.html",
-    "revision": "0.1h86le12qug"
+    "revision": "0.2fbd684ioj"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
     allowlist: [/^\/$/],
     denylist: [/^\/registerSW\.js$/]
   }));
+  workbox.registerRoute(/\/data\/(quran|tafsir|tafsir-as|tafsir-ur)\/.*\.json$/i, new workbox.CacheFirst({
+    "cacheName": "annur-offline-tafsir-quran-v1",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 1000,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
   workbox.registerRoute(/^https:\/\/everyayah\.com\/data\/.*/i, new workbox.CacheFirst({
     "cacheName": "annur-quran-audio-v1",
     plugins: [new workbox.ExpirationPlugin({
-      maxEntries: 20000,
+      maxEntries: 35000,
       maxAgeSeconds: 31536000
     }), new workbox.CacheableResponsePlugin({
       statuses: [0, 200]

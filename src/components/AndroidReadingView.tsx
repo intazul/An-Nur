@@ -43,6 +43,10 @@ import { getPreciseVerseTafsir } from '../utils/verseTafsir';
 import { getCachedVerseTafsirSync, preloadSurahTafsirs } from '../utils/offlineTafsirStore';
 import { transliterateUrduToRoman } from '../utils/urduTransliteration';
 import { markAyahsReadToday } from '../utils/offlineStorage';
+import { WordInspectorPanel } from './WordInspectorPanel';
+import { tokenizeAyahWords } from '../utils/wordAnalysis';
+import { getSurahWordsOffline } from '../utils/offlineWordStore';
+import { wordAudioPlayer } from '../utils/wordAudioPlayer';
 
 interface AndroidReadingViewProps {
   currentSurah: SurahDetail | null;
@@ -106,14 +110,19 @@ export const AndroidReadingView: React.FC<AndroidReadingViewProps> = ({
   const [isHifzMaskEnabled, setIsHifzMaskEnabled] = useState<boolean>(initialHifzMask);
   const [revealedAyahs, setRevealedAyahs] = useState<Record<number, boolean>>({});
   const [, setTafsirCacheRevision] = useState<number>(0);
+  const [wordInspectorSheet, setWordInspectorSheet] = useState<{
+    ayah: Ayah;
+    wordIndex: number;
+  } | null>(null);
 
   // Sync mask toggle reset when initialHifzMask changes explicitly
   useEffect(() => {
     setIsHifzMaskEnabled(initialHifzMask);
     setRevealedAyahs({});
+    setWordInspectorSheet(null);
   }, [initialHifzMask, currentSurah?.number]);
 
-  // Preload complete offline Tafsir for current Surah whenever opened
+  // Preload complete offline Tafsir & word-by-word data for current Surah whenever opened
   useEffect(() => {
     if (!currentSurah?.number) return;
     preloadSurahTafsirs(currentSurah.number, {
@@ -122,6 +131,7 @@ export const AndroidReadingView: React.FC<AndroidReadingViewProps> = ({
     })
       .then(() => setTafsirCacheRevision((n) => n + 1))
       .catch(() => {});
+    getSurahWordsOffline(currentSurah.number).catch(() => {});
   }, [currentSurah?.number, profile.showAssamese, profile.showUrdu]);
 
   const toggleHifzMask = () => {
@@ -1341,26 +1351,78 @@ export const AndroidReadingView: React.FC<AndroidReadingViewProps> = ({
                 </div>
               )}
 
-              {/* Arabic Calligraphy - Prioritized, Noticeably Bigger with Clean Contrast */}
+              {/* Arabic Calligraphy - Tappable Words for Root Meaning & Pronunciation */}
               <div className="text-right" dir="rtl">
-                <p
-                  onClick={() => {
-                    if (isHifzMaskEnabled) revealAyahForHifz(activeVerseAyah.numberInSurah);
-                  }}
-                  className={`${
-                    profile.calligraphyFont === 'scheherazade' ? 'font-scheherazade' : 'font-quran'
-                  } text-black dark:text-white leading-[2.3] font-bold font-arabic-clean ${getGlowClass()} ${
-                    isHifzMaskEnabled && !revealedAyahs[activeVerseAyah.numberInSurah]
-                      ? 'blur-[7px] opacity-35 select-none cursor-pointer transition-all duration-200'
-                      : 'select-text transition-all duration-200'
-                  }`}
-                  style={{ fontSize: `${Math.max(26, profile.arabicFontSize)}px` }}
-                >
-                  {activeVerseAyah.textArabic}
-                  <span className="inline-block mr-2 text-black dark:text-white font-cinzel text-base select-none">
-                    ۝ {activeVerseAyah.numberInSurah}
-                  </span>
-                </p>
+                {(() => {
+                  const isMasked =
+                    isHifzMaskEnabled && !revealedAyahs[activeVerseAyah.numberInSurah];
+                  const cardWords = !isMasked
+                    ? tokenizeAyahWords(activeVerseAyah.textArabic)
+                    : [];
+
+                  return (
+                    <>
+                      <p
+                        onClick={() => {
+                          if (isMasked) revealAyahForHifz(activeVerseAyah.numberInSurah);
+                        }}
+                        className={`${
+                          profile.calligraphyFont === 'scheherazade'
+                            ? 'font-scheherazade'
+                            : 'font-quran'
+                        } text-black dark:text-white leading-[2.3] font-bold font-arabic-clean ${getGlowClass()} ${
+                          isMasked
+                            ? 'blur-[7px] opacity-35 select-none cursor-pointer transition-all duration-200'
+                            : 'select-text transition-all duration-200'
+                        }`}
+                        style={{ fontSize: `${Math.max(26, profile.arabicFontSize)}px` }}
+                      >
+                        {!isMasked && cardWords.length > 0 ? (
+                          cardWords.map((wordToken, wIdx) => (
+                            <React.Fragment key={`${wIdx}-${wordToken}`}>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setWordInspectorSheet({
+                                    ayah: activeVerseAyah,
+                                    wordIndex: wIdx,
+                                  });
+                                }}
+                                className="inline px-1 rounded-lg hover:bg-black/8 dark:hover:bg-white/12 active:bg-black/15 dark:active:bg-white/20 transition-colors cursor-pointer"
+                                title="Tap word for root origin, deep meaning & pronunciation"
+                              >
+                                {wordToken}
+                              </button>{' '}
+                            </React.Fragment>
+                          ))
+                        ) : (
+                          activeVerseAyah.textArabic
+                        )}
+                        <span className="inline-block mr-2 text-black dark:text-white font-cinzel text-base select-none">
+                          ۝ {activeVerseAyah.numberInSurah}
+                        </span>
+                      </p>
+
+                      {!isMasked && cardWords.length > 0 && (
+                        <div className="mt-1 flex justify-start" dir="ltr">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setWordInspectorSheet({
+                                ayah: activeVerseAyah,
+                                wordIndex: 0,
+                              })
+                            }
+                            className="text-[10.5px] font-medium text-neutral-500 dark:text-neutral-400 hover:text-black dark:hover:text-white transition-colors"
+                          >
+                            Tap any Arabic word for root origin &amp; pronunciation →
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  );
+                })()}
                 {isHifzMaskEnabled && (
                   <button
                     onClick={() => revealAyahForHifz(activeVerseAyah.numberInSurah)}
@@ -1627,6 +1689,37 @@ export const AndroidReadingView: React.FC<AndroidReadingViewProps> = ({
         onClose={() => setSelectedWaqfSign(null)}
         sign={selectedWaqfSign}
       />
+
+      {/* Interactive Word-by-Word Root & Pronunciation Bottom Sheet */}
+      {wordInspectorSheet && currentSurah && (
+        <div
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm animate-in fade-in"
+          onClick={() => {
+            wordAudioPlayer.stop();
+            setWordInspectorSheet(null);
+          }}
+        >
+          <div
+            className="w-full max-w-md max-h-[88vh] bg-white dark:bg-black text-black dark:text-white rounded-t-3xl sm:rounded-3xl border-t sm:border border-black/20 dark:border-white/20 shadow-2xl flex flex-col overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1.5 bg-neutral-300 dark:bg-neutral-700 rounded-full mx-auto mt-2.5 mb-1 sm:hidden shrink-0" />
+            <div className="flex-1 overflow-y-auto p-4 sm:p-5">
+              <WordInspectorPanel
+                surahNumber={currentSurah.number}
+                ayahNumber={wordInspectorSheet.ayah.numberInSurah}
+                textArabic={wordInspectorSheet.ayah.textArabic}
+                initialWordIndex={wordInspectorSheet.wordIndex}
+                compact
+                onClose={() => {
+                  wordAudioPlayer.stop();
+                  setWordInspectorSheet(null);
+                }}
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Surah Revelation History & Asbab al-Nuzul Drawer Modal */}
       {isSurahHistoryOpen && currentSurah && surahHistory && (

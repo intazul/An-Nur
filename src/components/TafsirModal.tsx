@@ -20,6 +20,9 @@ import { getRelatedHadith } from '../utils/hadithDatabase';
 import { getCachedVerseTafsirSync, getVerseTafsirOffline } from '../utils/offlineTafsirStore';
 import { transliterateUrduToRoman } from '../utils/urduTransliteration';
 import { getVerseRevelationContext } from '../data/quranRevelationHistory';
+import { WordInspectorPanel } from './WordInspectorPanel';
+import { tokenizeAyahWords } from '../utils/wordAnalysis';
+import { wordAudioPlayer } from '../utils/wordAudioPlayer';
 
 interface TafsirModalProps {
   isOpen: boolean;
@@ -44,10 +47,18 @@ export const TafsirModal: React.FC<TafsirModalProps> = ({
   const [ibnKathirEn, setIbnKathirEn] = useState<string | null>(null);
   const [regionalDeepTafsir, setRegionalDeepTafsir] = useState<string | null>(null);
   const [isLoadingDeepTafsir, setIsLoadingDeepTafsir] = useState(false);
+  const [selectedWordIndex, setSelectedWordIndex] = useState<number>(0);
 
   // Strict mutual exclusivity: show ONLY Assamese OR Urdu, never both
   const useAssamese = Boolean(profile?.showAssamese && !profile?.showUrdu);
   const useUrdu = Boolean(!useAssamese && (profile ? profile.showUrdu : true));
+
+  useEffect(() => {
+    setSelectedWordIndex(0);
+    if (!isOpen) {
+      wordAudioPlayer.stop();
+    }
+  }, [isOpen, surah?.number, ayah?.numberInSurah]);
 
   useEffect(() => {
     if (!isOpen || !ayah || !surah) return;
@@ -112,6 +123,7 @@ export const TafsirModal: React.FC<TafsirModalProps> = ({
 
   const hadith = ayah.relatedHadith || getRelatedHadith(surah.number, ayah.numberInSurah);
   const revelationContext = getVerseRevelationContext(surah.number, ayah.numberInSurah);
+  const verseWords = tokenizeAyahWords(ayah.textArabic);
 
   const handleCopyAll = () => {
     let text = `${ayah.textArabic}\n\n`;
@@ -165,7 +177,7 @@ export const TafsirModal: React.FC<TafsirModalProps> = ({
             </div>
             <div className="min-w-0">
               <h3 className="text-base font-bold text-black dark:text-white font-cinzel truncate">
-                Ayah {ayah.numberInSurah} · Tafsir Ibn Kathir
+                Ayah {ayah.numberInSurah} · Tafsir &amp; Word Roots
               </h3>
               <p className="text-xs text-neutral-700 dark:text-neutral-400 font-semibold truncate">
                 Surah {surah.nameEnglish} ({surah.nameArabic}) · 100% Offline
@@ -222,7 +234,26 @@ export const TafsirModal: React.FC<TafsirModalProps> = ({
 
             <div className="py-2 text-right" dir="rtl">
               <p className="font-quran text-2xl sm:text-3xl text-black dark:text-white leading-[2.5] font-bold font-arabic-clean select-text">
-                {ayah.textArabic}
+                {verseWords.length > 0 ? (
+                  verseWords.map((w, idx) => (
+                    <React.Fragment key={`${idx}-${w}`}>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedWordIndex(idx)}
+                        className={`inline px-1 rounded-lg transition-colors ${
+                          selectedWordIndex === idx
+                            ? 'bg-black/10 dark:bg-white/15 underline decoration-black/40 dark:decoration-white/40 underline-offset-8'
+                            : 'hover:bg-black/5 dark:hover:bg-white/10'
+                        }`}
+                        title="Tap word to inspect root & pronunciation"
+                      >
+                        {w}
+                      </button>{' '}
+                    </React.Fragment>
+                  ))
+                ) : (
+                  ayah.textArabic
+                )}
                 <span className="inline-block mr-2 text-black dark:text-white font-cinzel text-base select-none">
                   ۝ {ayah.numberInSurah}
                 </span>
@@ -262,6 +293,16 @@ export const TafsirModal: React.FC<TafsirModalProps> = ({
                 </div>
               )}
             </div>
+          </div>
+
+          {/* 1A. INTERACTIVE WORD-BY-WORD · ROOT ORIGIN & PRONUNCIATION */}
+          <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-neutral-950 border border-black/20 dark:border-white/20 shadow-xs">
+            <WordInspectorPanel
+              surahNumber={surah.number}
+              ayahNumber={ayah.numberInSurah}
+              textArabic={ayah.textArabic}
+              initialWordIndex={selectedWordIndex}
+            />
           </div>
 
           {/* 1B. HISTORICAL CONTEXT & REVELATION OCCASION (ASBAB AL-NUZUL) */}

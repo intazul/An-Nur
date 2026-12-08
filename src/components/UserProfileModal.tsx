@@ -18,6 +18,7 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { AudioBookmark, DownloadedSurahInfo, UserProfileData } from '../types/quran';
+import { PRAYER_SCHOOL_META, PrayerStatus } from '../utils/prayerTimes';
 import {
   isNotificationSupported,
   playGentleChime,
@@ -53,6 +54,8 @@ interface UserProfileModalProps {
   recitationSyncProgress?: RecitationAudioSyncProgress | null;
   onRecitationSyncUpdate?: (snap: RecitationAudioSyncProgress) => void;
   initialTab?: 'profile' | 'bookmarks' | 'offline' | 'reminders';
+  prayerStatus?: PrayerStatus;
+  onOpenNotificationCenter?: () => void;
 }
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({
@@ -73,6 +76,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   recitationSyncProgress,
   onRecitationSyncUpdate,
   initialTab = 'profile',
+  prayerStatus,
+  onOpenNotificationCenter,
 }) => {
   const [activeTab, setActiveTab] = useState<'profile' | 'bookmarks' | 'offline' | 'reminders'>(initialTab);
   const [testNotificationSent, setTestNotificationSent] = useState(false);
@@ -965,27 +970,64 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
               </div>
 
               {/* Notification Schedule */}
-              <div className="space-y-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                  Notification Schedule Times
-                </span>
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
+                    Synced Schedule ({PRAYER_SCHOOL_META[prayerStatus?.school || 'Hanafi']?.shortName})
+                  </span>
+                  {onOpenNotificationCenter && (
+                    <button
+                      onClick={() => {
+                        onClose();
+                        onOpenNotificationCenter();
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-black text-white dark:bg-white dark:text-black text-[11px] font-bold active:scale-95"
+                    >
+                      Hadith, Ayah &amp; Event Alerts →
+                    </button>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
                   {[
-                    { key: 'fajr', label: 'Fajr Prayer', time: profile.notificationTimes.fajr },
-                    { key: 'dhuhr', label: 'Dhuhr Prayer', time: profile.notificationTimes.dhuhr },
-                    { key: 'asr', label: 'Asr Prayer', time: profile.notificationTimes.asr },
-                    { key: 'maghrib', label: 'Maghrib Prayer', time: profile.notificationTimes.maghrib },
-                    { key: 'isha', label: 'Isha Prayer', time: profile.notificationTimes.isha },
-                    { key: 'reflection', label: 'Evening Reflection', time: profile.notificationTimes.eveningReflection },
+                    {
+                      key: 'fajr',
+                      label: 'Fajr Prayer',
+                      time: prayerStatus?.prayers.find((p) => p.id === 'fajr')?.timeString || profile.notificationTimes.fajr,
+                    },
+                    {
+                      key: 'dhuhr',
+                      label: 'Dhuhr Prayer',
+                      time: prayerStatus?.prayers.find((p) => p.id === 'dhuhr')?.timeString || profile.notificationTimes.dhuhr,
+                    },
+                    {
+                      key: 'asr',
+                      label: 'Asr Prayer',
+                      time: prayerStatus?.prayers.find((p) => p.id === 'asr')?.timeString || profile.notificationTimes.asr,
+                    },
+                    {
+                      key: 'maghrib',
+                      label: 'Maghrib Prayer',
+                      time: prayerStatus?.prayers.find((p) => p.id === 'maghrib')?.timeString || profile.notificationTimes.maghrib,
+                    },
+                    {
+                      key: 'isha',
+                      label: 'Isha Prayer',
+                      time: prayerStatus?.prayers.find((p) => p.id === 'isha')?.timeString || profile.notificationTimes.isha,
+                    },
+                    {
+                      key: 'ayah',
+                      label: 'Daily Ayah',
+                      time: profile.reminderPreferences?.dailyAyahTime || profile.notificationTimes.eveningReflection,
+                    },
                   ].map((item) => (
                     <div
                       key={item.key}
-                      className="p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex justify-between items-center"
+                      className="p-3 rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 flex justify-between items-center gap-1"
                     >
-                      <span className="text-neutral-700 dark:text-neutral-300 font-medium">
+                      <span className="text-neutral-700 dark:text-neutral-300 font-medium truncate">
                         {item.label}
                       </span>
-                      <span className="font-mono text-neutral-500 tabular-nums">{item.time}</span>
+                      <span className="font-mono text-neutral-500 tabular-nums shrink-0">{item.time}</span>
                     </div>
                   ))}
                 </div>

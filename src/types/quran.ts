@@ -94,6 +94,26 @@ export interface WaqfSignInfo {
   badgeColor: string;
 }
 
+export interface ReminderPreferences {
+  namazAlerts: boolean;
+  namazLeadMinutes: 0 | 5 | 10 | 15;
+  selectedPrayers: {
+    fajr: boolean;
+    dhuhr: boolean;
+    asr: boolean;
+    maghrib: boolean;
+    isha: boolean;
+    tahajjud: boolean;
+  };
+  dailyHadithAlert: boolean;
+  dailyHadithTime: string; // HH:mm 24h
+  dailyAyahAlert: boolean;
+  dailyAyahTime: string; // HH:mm 24h
+  specialEventReminders: boolean;
+  specialEventTime: string; // HH:mm 24h
+  soundChime: boolean;
+}
+
 export interface UserProfileData {
   name: string;
   dailyVerseGoal: number;
@@ -124,6 +144,7 @@ export interface UserProfileData {
     isha: string;
     eveningReflection: string;
   };
+  reminderPreferences?: ReminderPreferences;
   recitationLanguageMode?: RecitationLanguageMode;
   recitationLyricsLanguage?: RecitationLyricsLanguage;
   preferredUrduReciter?: string; // 'shamshad' | 'farhat'

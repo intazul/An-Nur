@@ -15,13 +15,20 @@ import {
   Sun,
   ChevronRight,
   Lock,
+  Bell,
+  Scale,
+  ChevronDown,
 } from 'lucide-react';
 import {
   CalculationMethod,
   AsrMethod,
+  PrayerSchool,
+  PRAYER_SCHOOL_META,
+  METHOD_PARAMS,
   PrayerStatus,
   calculatePrecisePrayerTimes,
   calculatePrayerTimesForCivilDate,
+  comparePrayerTimesAcrossSchools,
   getSavedPrayerLocation,
   savePrayerLocation,
   getRecommendedMethodForLocation,
@@ -41,6 +48,7 @@ interface PrayerTimesModalProps {
   onTogglePrayer?: (key: keyof DailyPrayers) => void;
   prayersRecord?: DailyPrayers;
   onOpenQibla?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 const REGION_FILTERS: ('All' | CityRegion)[] = [
@@ -66,10 +74,15 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   onTogglePrayer,
   prayersRecord,
   onOpenQibla,
+  onOpenNotifications,
 }) => {
   const [savedLoc, setSavedLoc] = useState(() => getSavedPrayerLocation());
   const [method, setMethod] = useState<CalculationMethod>(prayerStatus.method || savedLoc.method || 'Karachi');
   const [asrMethod, setAsrMethod] = useState<AsrMethod>(prayerStatus.asrMethod || savedLoc.asrMethod || 'Hanafi');
+  const [school, setSchool] = useState<PrayerSchool>(
+    prayerStatus.school || savedLoc.school || (savedLoc.asrMethod === 'Standard' ? 'Shafii' : 'Hanafi')
+  );
+  const [showSchoolComparison, setShowSchoolComparison] = useState(false);
   const [isLocating, setIsLocating] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
@@ -91,10 +104,15 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
       setSavedLoc(currentSaved);
       setMethod(prayerStatus.method || currentSaved.method);
       setAsrMethod(prayerStatus.asrMethod || currentSaved.asrMethod);
+      setSchool(
+        prayerStatus.school ||
+          currentSaved.school ||
+          (currentSaved.asrMethod === 'Standard' ? 'Shafii' : 'Hanafi')
+      );
       setSelectedDateISO(prayerStatus.dateISO || '');
       setStatusMessage(null);
     }
-  }, [isOpen, prayerStatus.method, prayerStatus.asrMethod, prayerStatus.dateISO]);
+  }, [isOpen, prayerStatus.method, prayerStatus.asrMethod, prayerStatus.school, prayerStatus.dateISO]);
 
   // Available countries within chosen region
   const availableCountries = useMemo(() => {
@@ -140,9 +158,26 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
       asrMethod,
       savedLoc.name,
       savedLoc.timezone,
+      savedLoc.cityId,
+      school
+    );
+  }, [isCustomDate, selectedDateISO, prayerStatus, savedLoc, method, asrMethod, school]);
+
+  const schoolComparisonRows = useMemo(() => {
+    const targetDate =
+      isCustomDate && selectedDateISO
+        ? new Date(`${selectedDateISO}T12:00:00Z`)
+        : new Date();
+    return comparePrayerTimesAcrossSchools(
+      savedLoc.lat,
+      savedLoc.lng,
+      targetDate,
+      method,
+      savedLoc.name,
+      savedLoc.timezone,
       savedLoc.cityId
     );
-  }, [isCustomDate, selectedDateISO, prayerStatus, savedLoc, method, asrMethod]);
+  }, [savedLoc.lat, savedLoc.lng, savedLoc.name, savedLoc.timezone, savedLoc.cityId, method, isCustomDate, selectedDateISO]);
 
   // Year-round seasonal & monthly distribution for current chosen location
   const yearlyDistribution = useMemo(() => {
@@ -176,17 +211,20 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
       timezone?: string;
     },
     nextMethod: CalculationMethod,
-    nextAsr: AsrMethod
+    nextAsr: AsrMethod,
+    nextSchool: PrayerSchool = school
   ) => {
     const fullSaved = {
       ...nextLoc,
       method: nextMethod,
       asrMethod: nextAsr,
+      school: nextSchool,
     };
     savePrayerLocation(fullSaved);
     setSavedLoc(fullSaved);
     setMethod(nextMethod);
     setAsrMethod(nextAsr);
+    setSchool(nextSchool);
 
     const updated = calculatePrecisePrayerTimes(
       fullSaved.lat,
@@ -196,7 +234,8 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
       nextAsr,
       fullSaved.name,
       fullSaved.timezone,
-      fullSaved.cityId
+      fullSaved.cityId,
+      nextSchool
     );
     setSelectedDateISO(updated.dateISO || '');
     onUpdatePrayerStatus(updated);
@@ -218,10 +257,13 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
         timezone: city.timezone,
       },
       recommended.method,
-      recommended.asrMethod
+      recommended.asrMethod,
+      recommended.school
     );
     setShowLocationPicker(false);
-    setStatusMessage(`Updated to ${city.name} (${recommended.method} · ${recommended.asrMethod})`);
+    setStatusMessage(
+      `Updated to ${city.name} (${PRAYER_SCHOOL_META[recommended.school].name} · ${recommended.method})`
+    );
   };
 
   // Handle GPS location request without window.alert
@@ -253,7 +295,8 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             timezone: deviceTz,
           },
           recommended.method,
-          recommended.asrMethod
+          recommended.asrMethod,
+          recommended.school
         );
         setShowLocationPicker(false);
         setStatusMessage(`GPS synced near ${nearest?.name || 'your location'}`);
@@ -272,6 +315,14 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   };
 
   const handleMethodChange = (newMethod: CalculationMethod) => {
+    const nextSchool: PrayerSchool =
+      newMethod === 'Jafari' || newMethod === 'Tehran'
+        ? 'Jafari'
+        : school === 'Jafari'
+        ? asrMethod === 'Hanafi'
+          ? 'Hanafi'
+          : 'Shafii'
+        : school;
     applyAndSaveLocation(
       {
         cityId: savedLoc.cityId,
@@ -282,11 +333,14 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
         timezone: savedLoc.timezone,
       },
       newMethod,
-      asrMethod
+      asrMethod,
+      nextSchool
     );
   };
 
   const handleAsrMethodChange = (newAsr: AsrMethod) => {
+    const nextSchool: PrayerSchool =
+      newAsr === 'Hanafi' ? 'Hanafi' : school === 'Hanafi' ? 'Shafii' : school;
     applyAndSaveLocation(
       {
         cityId: savedLoc.cityId,
@@ -297,7 +351,40 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
         timezone: savedLoc.timezone,
       },
       method,
-      newAsr
+      newAsr,
+      nextSchool
+    );
+  };
+
+  const handleSchoolChange = (nextSchool: PrayerSchool) => {
+    const meta = PRAYER_SCHOOL_META[nextSchool];
+    const nextAsr = meta.asrMethod;
+    let nextMethod = method;
+    if (nextSchool === 'Jafari') {
+      nextMethod = method === 'Tehran' ? 'Tehran' : 'Jafari';
+    } else if (nextSchool === 'Hanbali') {
+      nextMethod = 'Makkah';
+    } else if (nextSchool === 'Maliki') {
+      nextMethod = 'Egypt';
+    } else if (method === 'Jafari' || method === 'Tehran') {
+      nextMethod = meta.recommendedMethod;
+    }
+
+    applyAndSaveLocation(
+      {
+        cityId: savedLoc.cityId,
+        lat: savedLoc.lat,
+        lng: savedLoc.lng,
+        name: savedLoc.name,
+        country: savedLoc.country,
+        timezone: savedLoc.timezone,
+      },
+      nextMethod,
+      nextAsr,
+      nextSchool
+    );
+    setStatusMessage(
+      `Switched to ${meta.name} School (${meta.asrRule} · ${nextMethod})`
     );
   };
 
@@ -344,12 +431,25 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {onOpenNotifications && (
+              <button
+                onClick={() => {
+                  onClose();
+                  onOpenNotifications();
+                }}
+                className="min-h-[40px] min-w-[40px] p-2 rounded-xl bg-neutral-100 text-black dark:bg-neutral-800 dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-700 flex items-center justify-center transition-all"
+                title="Push Notification & Alert Settings"
+                aria-label="Notification Settings"
+              >
+                <Bell className="w-4 h-4" />
+              </button>
+            )}
             <button
               onClick={() => {
                 setShowSettings((prev) => !prev);
                 if (!showSettings) setShowLocationPicker(false);
               }}
-              className={`p-2 rounded-xl transition-all ${
+              className={`min-h-[40px] min-w-[40px] p-2 rounded-xl flex items-center justify-center transition-all ${
                 showSettings
                   ? 'bg-black text-white dark:bg-white dark:text-black ring-2 ring-neutral-400'
                   : 'bg-neutral-100 text-black dark:bg-neutral-800 dark:text-white hover:bg-neutral-200 dark:hover:bg-neutral-700'
@@ -361,7 +461,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             </button>
             <button
               onClick={onClose}
-              className="p-2 bg-black text-white dark:bg-white dark:text-black rounded-xl active:scale-95 transition-transform"
+              className="min-h-[40px] min-w-[40px] p-2 bg-black text-white dark:bg-white dark:text-black rounded-xl flex items-center justify-center active:scale-95 transition-transform"
               aria-label="Close Prayer Times"
             >
               <X className="w-4 h-4" />
@@ -375,21 +475,21 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
           <div className="p-4 rounded-2xl bg-black text-white dark:bg-white dark:text-black border border-black dark:border-white flex items-center justify-between gap-2">
             <div className="space-y-0.5 min-w-0">
               <span className="text-[10px] uppercase font-bold tracking-widest opacity-80 block">
-                Next Prayer In {prayerStatus.timeUntilNext}
+                Next Prayer In {prayerStatus.timeUntilNext} · {PRAYER_SCHOOL_META[school].shortName} Fiqh
               </span>
               <div className="flex items-baseline gap-2">
                 <span className="text-2xl font-bold font-cinzel">
                   {prayerStatus.nextPrayer?.name}
                 </span>
-                <span className="font-quran text-lg opacity-85">
+                <span className="font-quran text-lg opacity-85 [letter-spacing:0]">
                   {prayerStatus.nextPrayer?.arabicName}
                 </span>
               </div>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] opacity-85 font-mono">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] opacity-85 font-mono tabular-nums">
                 <span>{prayerStatus.nextPrayer?.timeString}</span>
                 {prayerStatus.locationLocalTime && (
                   <span>
-                    • Local {prayerStatus.locationLocalTime} ({prayerStatus.utcOffsetLabel})
+                    · Local {prayerStatus.locationLocalTime} ({prayerStatus.utcOffsetLabel})
                   </span>
                 )}
               </div>
@@ -418,6 +518,106 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                 </button>
               )}
             </div>
+          </div>
+
+          {/* School of Thought (Fiqh) 1-Tap Switcher + Side-by-Side Comparison */}
+          <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <Scale className="w-3.5 h-3.5 text-[#9A7214] dark:text-[#E5C158] shrink-0" />
+                <span className="text-[11px] font-bold uppercase tracking-wider text-black dark:text-white truncate">
+                  School of Thought (Fiqh)
+                </span>
+              </div>
+              <button
+                onClick={() => setShowSchoolComparison((prev) => !prev)}
+                className="flex items-center gap-1 text-[11px] font-bold text-[#9A7214] dark:text-[#E5C158] hover:underline whitespace-nowrap shrink-0"
+              >
+                <span>{showSchoolComparison ? 'Hide Compare' : 'Compare All 5'}</span>
+                <ChevronDown
+                  className={`w-3.5 h-3.5 transition-transform ${showSchoolComparison ? 'rotate-180' : ''}`}
+                />
+              </button>
+            </div>
+
+            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              {(['Hanafi', 'Shafii', 'Maliki', 'Hanbali', 'Jafari'] as PrayerSchool[]).map((sKey) => {
+                const meta = PRAYER_SCHOOL_META[sKey];
+                const isActive = school === sKey;
+                return (
+                  <button
+                    key={sKey}
+                    onClick={() => handleSchoolChange(sKey)}
+                    className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap transition-all active:scale-95 shrink-0 ${
+                      isActive
+                        ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black dark:border-[#D4AF37] shadow-2xs ring-1 ring-[#D4AF37]'
+                        : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white'
+                    }`}
+                  >
+                    {meta.shortName}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-[11px] text-neutral-600 dark:text-neutral-400 leading-relaxed">
+              <strong className="text-black dark:text-white">{PRAYER_SCHOOL_META[school].name}</strong>
+              {' · '}
+              {PRAYER_SCHOOL_META[school].asrRule}
+              {' · '}
+              {PRAYER_SCHOOL_META[school].maghribRule}
+            </p>
+
+            {showSchoolComparison && (
+              <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 overflow-x-auto">
+                <table className="w-full text-[10.5px] font-mono tabular-nums text-left">
+                  <thead>
+                    <tr className="text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-neutral-800">
+                      <th className="py-1.5 pr-2 font-sans font-bold">School</th>
+                      <th className="py-1.5 px-1">Fajr</th>
+                      <th className="py-1.5 px-1">Dhuhr</th>
+                      <th className="py-1.5 px-1">Asr</th>
+                      <th className="py-1.5 px-1">Maghrib</th>
+                      <th className="py-1.5 pl-1">Isha</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {schoolComparisonRows.map((row) => {
+                      const findTime = (id: string) =>
+                        row.status.prayers
+                          .find((p) => p.id === id)
+                          ?.timeString.replace(/\s?(AM|PM)$/i, '') || '—';
+                      const isCurr = row.school === school;
+                      return (
+                        <tr
+                          key={row.school}
+                          onClick={() => handleSchoolChange(row.school)}
+                          className={`cursor-pointer border-b last:border-b-0 border-neutral-200/70 dark:border-neutral-800/70 transition-colors ${
+                            isCurr
+                              ? 'bg-[#FFF9E6] dark:bg-[#1E1807] font-bold text-black dark:text-white'
+                              : 'hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-700 dark:text-neutral-300'
+                          }`}
+                        >
+                          <td className="py-1.5 pr-2 font-sans whitespace-nowrap">
+                            {row.meta.shortName}
+                          </td>
+                          <td className="py-1.5 px-1 whitespace-nowrap">{findTime('fajr')}</td>
+                          <td className="py-1.5 px-1 whitespace-nowrap">{findTime('dhuhr')}</td>
+                          <td className="py-1.5 px-1 whitespace-nowrap font-bold text-[#9A7214] dark:text-[#E5C158]">
+                            {findTime('asr')}
+                          </td>
+                          <td className="py-1.5 px-1 whitespace-nowrap">{findTime('maghrib')}</td>
+                          <td className="py-1.5 pl-1 whitespace-nowrap">{findTime('isha')}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+                <p className="text-[10px] text-neutral-500 mt-1.5">
+                  Tap any row above to switch active school timings for {savedLoc.name.split(',')[0]}.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Location Bar: Choose Any Country/City or Sync GPS */}
@@ -605,11 +805,11 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   onChange={(e) => handleMethodChange(e.target.value as CalculationMethod)}
                   className="w-full p-2 rounded-xl bg-white dark:bg-neutral-900 border border-neutral-300 dark:border-neutral-800 text-xs font-bold text-black dark:text-white focus:outline-none"
                 >
-                  <option value="Karachi">Univ. of Islamic Sciences, Karachi (India/S. Asia 18°/18°)</option>
-                  <option value="MWL">Muslim World League (MWL - 18°/17°)</option>
-                  <option value="Makkah">Umm Al-Qura University, Makkah (18.5°/90m)</option>
-                  <option value="ISNA">ISNA (North America - 15°/15°)</option>
-                  <option value="Egypt">Egyptian General Authority of Survey (19.5°/17.5°)</option>
+                  {(Object.keys(METHOD_PARAMS) as CalculationMethod[]).map((mKey) => (
+                    <option key={mKey} value={mKey}>
+                      {METHOD_PARAMS[mKey].label}
+                    </option>
+                  ))}
                 </select>
               </div>
 
