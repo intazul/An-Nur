@@ -39,6 +39,7 @@ import {
 } from '../utils/prayerTimes';
 import { ALL_QIBLA_CITIES, CityRegion, QiblaCity, findNearestQiblaCity } from '../data/qiblaCities';
 import { DailyPrayers } from '../types/quran';
+import type { WorshipSuiteTab } from './WorshipToolsSuiteView';
 
 interface PrayerTimesModalProps {
   isOpen: boolean;
@@ -49,6 +50,7 @@ interface PrayerTimesModalProps {
   prayersRecord?: DailyPrayers;
   onOpenQibla?: () => void;
   onOpenNotifications?: () => void;
+  onOpenWorshipSuite?: (tab: WorshipSuiteTab) => void;
 }
 
 const REGION_FILTERS: ('All' | CityRegion)[] = [
@@ -75,6 +77,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
   prayersRecord,
   onOpenQibla,
   onOpenNotifications,
+  onOpenWorshipSuite,
 }) => {
   const [savedLoc, setSavedLoc] = useState(() => getSavedPrayerLocation());
   const [method, setMethod] = useState<CalculationMethod>(prayerStatus.method || savedLoc.method || 'Karachi');
@@ -519,6 +522,27 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               )}
             </div>
           </div>
+
+          {onOpenWorshipSuite && (
+            <div className="grid grid-cols-3 gap-1.5">
+              {[
+                { tab: 'guide' as WorshipSuiteTab, label: 'Wudu & Salah' },
+                { tab: 'rawatib_qaza' as WorshipSuiteTab, label: 'Rawatib & Qaza' },
+                { tab: 'bedside_clock' as WorshipSuiteTab, label: 'Night Clock' },
+              ].map((item) => (
+                <button
+                  key={item.tab}
+                  onClick={() => {
+                    onClose();
+                    onOpenWorshipSuite(item.tab);
+                  }}
+                  className="min-h-[38px] px-2 py-1.5 rounded-xl border border-[#D4AF37]/60 bg-[#FFFDF6] dark:bg-[#171204] text-[11px] font-bold text-[#9A7214] dark:text-[#E5C158] hover:border-[#D4AF37] active:scale-95 transition-all whitespace-nowrap truncate"
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {/* School of Thought (Fiqh) 1-Tap Switcher + Side-by-Side Comparison */}
           <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-2.5">

@@ -21,7 +21,7 @@ import { FavoriteSurahsView } from './components/FavoriteSurahsView';
 import { PrayerTimesModal } from './components/PrayerTimesModal';
 import { ProphetsTimelineView } from './components/ProphetsTimelineView';
 import { WelcomeSalamIntro } from './components/WelcomeSalamIntro';
-import { SacredCompanionsView } from './components/SacredCompanionsView';
+import { SacredCompanionsView, SacredHubTab } from './components/SacredCompanionsView';
 import { IslamChronicleView } from './components/IslamChronicleView';
 import { IslamicCalendarView } from './components/IslamicCalendarView';
 import { IslamicDayDetailView } from './components/IslamicDayDetailView';
@@ -31,6 +31,15 @@ import { RevelationChronologyView } from './components/RevelationChronologyView'
 import { RevelationVerseDetailView } from './components/RevelationVerseDetailView';
 import { NotificationCenterModal } from './components/NotificationCenterModal';
 import { PropheticFavoritesView } from './components/PropheticFavoritesView';
+import { WorshipToolsSuiteView, WorshipSuiteTab } from './components/WorshipToolsSuiteView';
+import {
+  QuranMasterySuiteView,
+  QuranMasteryTab,
+  PostcardSeed,
+  TadabburSeed,
+} from './components/QuranMasterySuiteView';
+import { SeerahAtlasSuiteView, SeerahAtlasTab } from './components/SeerahAtlasSuiteView';
+import { LifeToolsSuiteView, LifeToolsTab } from './components/LifeToolsSuiteView';
 import {
   ChronologicalRevelationNode,
   getChronologicalRevelationTimeline,
@@ -116,7 +125,11 @@ type ActiveView =
   | 'sunnah_day'
   | 'revelation_timeline'
   | 'revelation_detail'
-  | 'prophetic_favorites';
+  | 'prophetic_favorites'
+  | 'worship_suite'
+  | 'quran_mastery'
+  | 'seerah_atlas'
+  | 'life_tools';
 
 export default function App() {
   // Active Screen
@@ -134,6 +147,19 @@ export default function App() {
   const [sunnahDayJumpActive, setSunnahDayJumpActive] = useState<boolean>(false);
   const [revelationJumpActive, setRevelationJumpActive] = useState<boolean>(false);
   const [propheticFavJumpActive, setPropheticFavJumpActive] = useState<boolean>(false);
+  const [suiteJumpOrigin, setSuiteJumpOrigin] = useState<
+    'quran_mastery' | 'seerah_atlas' | 'life_tools' | null
+  >(null);
+  const [suiteReturnView, setSuiteReturnView] = useState<'sacred_hub' | 'dashboard' | 'reading'>(
+    'sacred_hub'
+  );
+  const [worshipSuiteTab, setWorshipSuiteTab] = useState<WorshipSuiteTab>('guide');
+  const [quranMasteryTab, setQuranMasteryTab] = useState<QuranMasteryTab>('makharij');
+  const [seerahAtlasTab, setSeerahAtlasTab] = useState<SeerahAtlasTab>('sahabah');
+  const [lifeToolsTab, setLifeToolsTab] = useState<LifeToolsTab>('heart_rescue');
+  const [sacredHubTab, setSacredHubTab] = useState<SacredHubTab>('hub');
+  const [postcardSeed, setPostcardSeed] = useState<PostcardSeed | null>(null);
+  const [tadabburSeed, setTadabburSeed] = useState<TadabburSeed | null>(null);
   const [selectedRevelationNode, setSelectedRevelationNode] =
     useState<ChronologicalRevelationNode | null>(null);
   const [selectedCalendarDay, setSelectedCalendarDay] = useState<{
@@ -1337,7 +1363,10 @@ export default function App() {
             onOpenDailyInspiration={() => setActiveView('inspiration')}
             onOpenKhatmahPlanner={() => setActiveView('khatmah')}
             onOpenProphetsTimeline={() => setActiveView('timeline')}
-            onOpenSacredHub={() => setActiveView('sacred_hub')}
+            onOpenSacredHub={() => {
+              setSacredHubTab('hub');
+              setActiveView('sacred_hub');
+            }}
             onOpenIslamChronicle={() => setActiveView('islam_chronicle')}
             onOpenIslamicCalendar={() => setActiveView('islamic_calendar')}
             onOpenRamadanSanctuary={() => setActiveView('ramadan_sanctuary')}
@@ -1380,7 +1409,12 @@ export default function App() {
             onBackToDashboard={() => {
               setTargetAyahOverride(null);
               setInitialHifzMaskOverride(false);
-              if (propheticFavJumpActive) {
+              if (suiteJumpOrigin) {
+                const target = suiteJumpOrigin;
+                setSuiteJumpOrigin(null);
+                setIsFavoriteReading(false);
+                setActiveView(target);
+              } else if (propheticFavJumpActive) {
                 setPropheticFavJumpActive(false);
                 setIsFavoriteReading(false);
                 setActiveView('prophetic_favorites');
@@ -1454,6 +1488,27 @@ export default function App() {
             initialTargetAyah={targetAyahOverride ?? (isFavoriteReading ? 1 : profile.lastRead?.ayahNumber)}
             initialFullScreen={startInFullScreen}
             initialHifzMask={initialHifzMaskOverride}
+            onSaveTadabburNote={(seed) => {
+              setTadabburSeed(seed);
+              setPostcardSeed(null);
+              setQuranMasteryTab('tadabbur');
+              setSuiteReturnView('reading');
+              setActiveView('quran_mastery');
+            }}
+            onMakeVersePostcard={(seed) => {
+              setPostcardSeed(seed);
+              setTadabburSeed(null);
+              setQuranMasteryTab('postcard');
+              setSuiteReturnView('reading');
+              setActiveView('quran_mastery');
+            }}
+            onPracticeVerseTajweed={() => {
+              setPostcardSeed(null);
+              setTadabburSeed(null);
+              setQuranMasteryTab('makharij');
+              setSuiteReturnView('reading');
+              setActiveView('quran_mastery');
+            }}
           />
         )}
 
@@ -1691,13 +1746,38 @@ export default function App() {
           />
         )}
 
-        {/* 14. Dedicated Companions & Study Hub (Adhkar, 40 Rabbana, 99 Names, Tajweed, Topics, Hifz, Jumuah & Hijri) */}
+        {/* 14. Dedicated Companions & Study Hub (Adhkar, 13 Studios, 40 Rabbana, 99 Names, Tajweed, Topics, Hifz, Jumuah & Hijri) */}
         {activeView === 'sacred_hub' && (
           <SacredCompanionsView
+            initialTab={sacredHubTab}
+            onTabChange={setSacredHubTab}
             onBackToDashboard={() => setActiveView('dashboard')}
             onDhikrIncrement={handleIncrementDhikr}
+            onOpenWorshipSuite={(tab) => {
+              setWorshipSuiteTab(tab);
+              setSuiteReturnView('sacred_hub');
+              setActiveView('worship_suite');
+            }}
+            onOpenQuranMastery={(tab) => {
+              setPostcardSeed(null);
+              setTadabburSeed(null);
+              setQuranMasteryTab(tab);
+              setSuiteReturnView('sacred_hub');
+              setActiveView('quran_mastery');
+            }}
+            onOpenSeerahAtlas={(tab) => {
+              setSeerahAtlasTab(tab);
+              setSuiteReturnView('sacred_hub');
+              setActiveView('seerah_atlas');
+            }}
+            onOpenLifeTools={(tab) => {
+              setLifeToolsTab(tab);
+              setSuiteReturnView('sacred_hub');
+              setActiveView('life_tools');
+            }}
             onOpenAyahInReader={(surahNum, ayahNum, opts) => {
               setHubJumpActive(true);
+              setSuiteJumpOrigin(null);
               setTimelineJumpActive(false);
               setChronicleJumpActive(false);
               setInitialHifzMaskOverride(Boolean(opts?.enableHifzMask));
@@ -1710,6 +1790,7 @@ export default function App() {
             }}
             onPlayAyahInReciter={(surahNum, ayahNum) => {
               setHubJumpActive(true);
+              setSuiteJumpOrigin(null);
               setTimelineJumpActive(false);
               setChronicleJumpActive(false);
               setIsFavoriteReading(true);
@@ -1912,6 +1993,7 @@ export default function App() {
             onBackToDashboard={() => setActiveView('dashboard')}
             onOpenAyahInReader={(surahNum, ayahNum) => {
               setPropheticFavJumpActive(true);
+              setSuiteJumpOrigin(null);
               setRevelationJumpActive(false);
               setSunnahDayJumpActive(false);
               setDayDetailJumpActive(false);
@@ -1920,6 +2002,75 @@ export default function App() {
               setChronicleJumpActive(false);
               setTimelineJumpActive(false);
               setHubJumpActive(false);
+              setInitialHifzMaskOverride(false);
+              setIsFavoriteReading(true);
+              setCurrentSurahNumber(surahNum);
+              setTargetAyahOverride(ayahNum);
+              setActiveAyahNumber(ayahNum);
+              setStartInFullScreen(true);
+              setActiveView('reading');
+            }}
+          />
+        )}
+
+        {/* 21. Worship & Multi-School Fiqh Suite (Wudu/Salah Guide, 12 Rawatib/Qaza, Tahajjud Night Clock) */}
+        {activeView === 'worship_suite' && (
+          <WorshipToolsSuiteView
+            key={`worship_${worshipSuiteTab}`}
+            initialTab={worshipSuiteTab}
+            prayerStatus={prayerStatus}
+            onBack={() => setActiveView(suiteReturnView)}
+          />
+        )}
+
+        {/* 22. Qur'an Mastery Suite (Makharij + Voice Check, SR Hifz + Mutashabihat, Tadabbur Notes, PNG Postcards) */}
+        {activeView === 'quran_mastery' && (
+          <QuranMasterySuiteView
+            key={`mastery_${quranMasteryTab}_${postcardSeed?.reference || ''}_${tadabburSeed?.ayahNumber || ''}`}
+            initialTab={quranMasteryTab}
+            initialPostcardSeed={postcardSeed}
+            initialTadabburSeed={tadabburSeed}
+            onBack={() => setActiveView(suiteReturnView)}
+            onOpenAyahInReader={(surahNum, ayahNum) => {
+              setSuiteJumpOrigin('quran_mastery');
+              setInitialHifzMaskOverride(false);
+              setIsFavoriteReading(true);
+              setCurrentSurahNumber(surahNum);
+              setTargetAyahOverride(ayahNum);
+              setActiveAyahNumber(ayahNum);
+              setStartInFullScreen(true);
+              setActiveView('reading');
+            }}
+          />
+        )}
+
+        {/* 23. Seerah, Sahabah & Sacred Geography Atlas Suite */}
+        {activeView === 'seerah_atlas' && (
+          <SeerahAtlasSuiteView
+            key={`seerah_${seerahAtlasTab}`}
+            initialTab={seerahAtlasTab}
+            onBack={() => setActiveView(suiteReturnView)}
+            onOpenAyahInReader={(surahNum, ayahNum) => {
+              setSuiteJumpOrigin('seerah_atlas');
+              setInitialHifzMaskOverride(false);
+              setIsFavoriteReading(true);
+              setCurrentSurahNumber(surahNum);
+              setTargetAyahOverride(ayahNum);
+              setActiveAyahNumber(ayahNum);
+              setStartInFullScreen(true);
+              setActiveView('reading');
+            }}
+          />
+        )}
+
+        {/* 24. Everyday Life Tools Suite (Heart Rescue & Istikharah, Zakah/Sadaqah/Missed Fasts, Prophetic Wellness) */}
+        {activeView === 'life_tools' && (
+          <LifeToolsSuiteView
+            key={`life_${lifeToolsTab}`}
+            initialTab={lifeToolsTab}
+            onBack={() => setActiveView(suiteReturnView)}
+            onOpenAyahInReader={(surahNum, ayahNum) => {
+              setSuiteJumpOrigin('life_tools');
               setInitialHifzMaskOverride(false);
               setIsFavoriteReading(true);
               setCurrentSurahNumber(surahNum);
@@ -2057,6 +2208,11 @@ export default function App() {
         prayersRecord={imanRecord.prayers}
         onOpenQibla={() => setActiveView('qibla')}
         onOpenNotifications={() => setIsNotificationCenterOpen(true)}
+        onOpenWorshipSuite={(tab) => {
+          setWorshipSuiteTab(tab);
+          setSuiteReturnView('dashboard');
+          setActiveView('worship_suite');
+        }}
       />
 
       {/* 2. Push Notifications & Reminders Center Modal */}

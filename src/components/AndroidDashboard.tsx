@@ -104,13 +104,10 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
   }, [ramadanStatus]);
 
   return (
-    <div className="flex-1 flex flex-col max-w-md sm:max-w-lg w-full mx-auto px-5 pt-1 pb-10 select-none bg-white dark:bg-black text-black dark:text-white overflow-y-auto space-y-6">
+    <div className="flex-1 flex flex-col max-w-md sm:max-w-lg w-full mx-auto px-5 pt-1 pb-10 select-none bg-white dark:bg-black text-black dark:text-white overflow-y-auto scroll-smooth-touch space-y-6 animate-view-enter">
       {/* 1. Gallery Minimalist Header */}
       <header className="flex items-center justify-between gap-5 py-2.5">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-scheherazade font-bold text-base shrink-0">
-            ن
-          </div>
           <h1 className="whitespace-nowrap flex items-baseline gap-2 min-w-0">
             <span className="font-brand-calligraphy text-[25px] leading-none text-black dark:text-white">
               An-Nur
@@ -657,11 +654,16 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
                 <Layers className="w-4 h-4 stroke-[2]" />
               </div>
               <div className="min-w-0">
-                <span className="text-xs font-bold text-black dark:text-white block truncate">
-                  Companions & Guides Hub
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-black dark:text-white block truncate">
+                    Companions &amp; Guides Hub
+                  </span>
+                  <span className="text-[10px] font-bold text-[#9A7214] dark:text-[#E5C158] shrink-0">
+                    13 Studios
+                  </span>
+                </div>
                 <span className="text-[10.5px] font-semibold text-black/70 dark:text-white/70 block truncate">
-                  Adhkar · 99 Names · 40 Rabbana · Tajweed · Hijri
+                  Wudu/Salah · Makharij · Atlas · Zakah · Heart Rescue · Adhkar
                 </span>
               </div>
             </div>
