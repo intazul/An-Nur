@@ -32,6 +32,7 @@ interface WorshipToolsSuiteViewProps {
   initialTab?: WorshipSuiteTab;
   prayerStatus: PrayerStatus;
   onBack: () => void;
+  onOpenSalahEncyclopedia?: () => void;
 }
 
 function speakArabicPhrase(text: string) {
@@ -109,6 +110,7 @@ export const WorshipToolsSuiteView: React.FC<WorshipToolsSuiteViewProps> = ({
   initialTab = 'guide',
   prayerStatus,
   onBack,
+  onOpenSalahEncyclopedia,
 }) => {
   const [activeTab, setActiveTab] = useState<WorshipSuiteTab>(initialTab);
   const [selectedSchool, setSelectedSchool] = useState<PrayerSchool>(
@@ -323,6 +325,24 @@ export const WorshipToolsSuiteView: React.FC<WorshipToolsSuiteViewProps> = ({
       <div className="flex-1 overflow-y-auto p-4 space-y-4 scroll-smooth-touch">
         {activeTab === 'guide' && (
           <>
+            {onOpenSalahEncyclopedia && (
+              <button
+                type="button"
+                onClick={onOpenSalahEncyclopedia}
+                className="w-full text-left p-3.5 rounded-2xl border border-[#C9A227]/45 bg-[#FAF6E8] dark:bg-[#19150A] flex items-center justify-between gap-3 cursor-pointer hover:bg-[#F3EBD0] dark:hover:bg-[#231D0E] transition-colors"
+              >
+                <div className="min-w-0">
+                  <div className="text-[13px] font-bold text-black dark:text-white leading-snug">
+                    Open Complete Salah & Namaz Encyclopedia
+                  </div>
+                  <p className="text-[11px] text-[#7D6007] dark:text-[#E5C158] mt-0.5 leading-snug">
+                    Daily matrix, Eid, Janazah, Eclipse, Istikharah, recitations & Sajdah Sahw
+                  </p>
+                </div>
+                <Sparkles className="w-4 h-4 text-[#9A7B0C] dark:text-[#E5C158] shrink-0" />
+              </button>
+            )}
+
             {/* School Selector */}
             <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-2">
               <div className="flex items-center justify-between">

@@ -74,6 +74,7 @@ interface SacredCompanionsViewProps {
   onOpenQuranMastery?: (tab: QuranMasteryTab) => void;
   onOpenSeerahAtlas?: (tab: SeerahAtlasTab) => void;
   onOpenLifeTools?: (tab: LifeToolsTab) => void;
+  onOpenSalahEncyclopedia?: () => void;
 }
 
 interface HubSmallCard {
@@ -165,6 +166,7 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
   onOpenQuranMastery,
   onOpenSeerahAtlas,
   onOpenLifeTools,
+  onOpenSalahEncyclopedia,
 }) => {
   const [activeTab, setActiveTab] = useState<SacredHubTab>(initialTab);
   const [duasCategory, setDuasCategory] = useState<'all' | 'rabbana' | 'adhkar' | 'rescue'>('all');
@@ -440,6 +442,15 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
     {
       heading: 'Worship & Multi-School Fiqh',
       cards: [
+        {
+          id: 'card_salah_encyclopedia',
+          title: 'Perfect Salah & Namaz',
+          subtitle: 'Every type, exact rak‘ahs, recitations, extras & Sahih Hadith rules',
+          meta: '22+ Prayers · Full Rules',
+          icon: Sparkles,
+          featured: true,
+          onClick: () => onOpenSalahEncyclopedia?.(),
+        },
         {
           id: 'card_wudu_salah',
           title: 'Wudu & Salah Guide',

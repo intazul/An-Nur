@@ -40,6 +40,7 @@ import {
 } from './components/QuranMasterySuiteView';
 import { SeerahAtlasSuiteView, SeerahAtlasTab } from './components/SeerahAtlasSuiteView';
 import { LifeToolsSuiteView, LifeToolsTab } from './components/LifeToolsSuiteView';
+import { SalahEncyclopediaView } from './components/SalahEncyclopediaView';
 import {
   ChronologicalRevelationNode,
   getChronologicalRevelationTimeline,
@@ -129,7 +130,8 @@ type ActiveView =
   | 'worship_suite'
   | 'quran_mastery'
   | 'seerah_atlas'
-  | 'life_tools';
+  | 'life_tools'
+  | 'salah_encyclopedia';
 
 export default function App() {
   // Active Screen
@@ -158,6 +160,9 @@ export default function App() {
   const [seerahAtlasTab, setSeerahAtlasTab] = useState<SeerahAtlasTab>('sahabah');
   const [lifeToolsTab, setLifeToolsTab] = useState<LifeToolsTab>('heart_rescue');
   const [sacredHubTab, setSacredHubTab] = useState<SacredHubTab>('hub');
+  const [salahReturnView, setSalahReturnView] = useState<'sacred_hub' | 'worship_suite'>(
+    'sacred_hub'
+  );
   const [postcardSeed, setPostcardSeed] = useState<PostcardSeed | null>(null);
   const [tadabburSeed, setTadabburSeed] = useState<TadabburSeed | null>(null);
   const [selectedRevelationNode, setSelectedRevelationNode] =
@@ -1775,6 +1780,10 @@ export default function App() {
               setSuiteReturnView('sacred_hub');
               setActiveView('life_tools');
             }}
+            onOpenSalahEncyclopedia={() => {
+              setSalahReturnView('sacred_hub');
+              setActiveView('salah_encyclopedia');
+            }}
             onOpenAyahInReader={(surahNum, ayahNum, opts) => {
               setHubJumpActive(true);
               setSuiteJumpOrigin(null);
@@ -2020,6 +2029,22 @@ export default function App() {
             initialTab={worshipSuiteTab}
             prayerStatus={prayerStatus}
             onBack={() => setActiveView(suiteReturnView)}
+            onOpenSalahEncyclopedia={() => {
+              setSalahReturnView('worship_suite');
+              setActiveView('salah_encyclopedia');
+            }}
+          />
+        )}
+
+        {/* 21b. Complete Perfect Salah & Namaz Encyclopedia */}
+        {activeView === 'salah_encyclopedia' && (
+          <SalahEncyclopediaView
+            onBack={() => setActiveView(salahReturnView)}
+            onOpenStepByStep={() => {
+              setWorshipSuiteTab('guide');
+              setSuiteReturnView('sacred_hub');
+              setActiveView('worship_suite');
+            }}
           />
         )}
 

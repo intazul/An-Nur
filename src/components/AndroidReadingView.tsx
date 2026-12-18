@@ -20,9 +20,6 @@ import {
   Eye,
   EyeOff,
   History,
-  Image,
-  Mic,
-  PenLine,
   ScrollText,
   X,
 } from 'lucide-react';
@@ -1348,49 +1345,6 @@ export const AndroidReadingView: React.FC<AndroidReadingViewProps> = ({
                 >
                   <Bookmark className="w-4 h-4" />
                 </button>
-
-                {onSaveTadabburNote && (
-                  <button
-                    onClick={() =>
-                      onSaveTadabburNote({
-                        surahNumber: currentSurah.number,
-                        surahName: currentSurah.nameEnglish,
-                        ayahNumber: activeVerseAyah.numberInSurah,
-                        arabicSnippet: activeVerseAyah.textArabic,
-                      })
-                    }
-                    className="p-1.5 bg-neutral-100 text-black dark:bg-neutral-800 dark:text-white border border-black/15 dark:border-white/15 rounded-lg transition-transform active:scale-95"
-                    title="Write Tadabbur Reflection Note"
-                  >
-                    <PenLine className="w-3.5 h-3.5" />
-                  </button>
-                )}
-
-                {onMakeVersePostcard && (
-                  <button
-                    onClick={() =>
-                      onMakeVersePostcard({
-                        arabicText: activeVerseAyah.textArabic,
-                        englishText: activeVerseAyah.textEnglish,
-                        reference: `${currentSurah.nameEnglish} ${currentSurah.number}:${activeVerseAyah.numberInSurah}`,
-                      })
-                    }
-                    className="p-1.5 bg-neutral-100 text-black dark:bg-neutral-800 dark:text-white border border-black/15 dark:border-white/15 rounded-lg transition-transform active:scale-95"
-                    title="Create Calligraphic PNG Card"
-                  >
-                    <Image className="w-3.5 h-3.5" />
-                  </button>
-                )}
-
-                {onPracticeVerseTajweed && (
-                  <button
-                    onClick={onPracticeVerseTajweed}
-                    className="p-1.5 bg-neutral-100 text-black dark:bg-neutral-800 dark:text-white border border-black/15 dark:border-white/15 rounded-lg transition-transform active:scale-95"
-                    title="Practice Makharij & Voice Check"
-                  >
-                    <Mic className="w-3.5 h-3.5" />
-                  </button>
-                )}
               </div>
             </div>
 
