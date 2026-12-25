@@ -80,6 +80,44 @@ export interface SalahRulesSection {
   items: RuleCardItem[];
 }
 
+export type PostureShapeKey =
+  | 'standing'
+  | 'hands_folded'
+  | 'bowing'
+  | 'rising'
+  | 'prostrating'
+  | 'sitting'
+  | 'salam';
+
+export interface SahihPostureStep {
+  stepNumber: number;
+  postureKey: PostureShapeKey;
+  title: string;
+  arabicTitle: string;
+  isCompulsory: boolean;
+  rulingLabel: string;
+  whenSaid: string;
+  postureDetails: string;
+  whatToSayArabic: string;
+  whatToSayTransliteration: string;
+  whatToSayMeaning: string;
+  allHadithReferences: string[];
+  linkedDuaIds?: string[];
+}
+
+export interface WuduVerticalStep {
+  stepNumber: number;
+  title: string;
+  arabicTitle: string;
+  isCompulsory: boolean;
+  rulingLabel: string;
+  arabicDua?: string;
+  transliteration?: string;
+  duaMeaning?: string;
+  instruction: string;
+  references: string[];
+}
+
 export const SALAH_CATEGORIES: { id: SalahCategoryId | 'all'; label: string }[] = [
   { id: 'all', label: 'All Types' },
   { id: 'daily', label: 'Daily & Night' },
@@ -1456,7 +1494,608 @@ export const SALAH_RECITATIONS: SalahRecitationItem[] = [
     extraNote:
       '“His sins will be forgiven even if they are as abundant as the foam of the sea.” Also recite Ayat al-Kursi (2:255) after every Fard prayer — nothing stands between its reciter and Paradise except death (An-Nasa’i 9928).',
   },
+  // ADDITIONAL PROPHETIC DUA TYPES ACROSS ALL POSITIONS
+  {
+    id: 'istiftah_wajjahtu',
+    stage: 'opening',
+    title: 'Opening Dua (Wajjahtu Wajhiya — Surrendering to the Creator)',
+    positionLabel: 'Standing · After Takbirat al-Ihram (especially night & Qiyam)',
+    repeatLabel: '1×',
+    arabic:
+      'وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيفًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ، إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ لَا شَرِيكَ لَهُ، وَبِذَلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ',
+    transliteration:
+      'Wajjahtu wajhiya lilladhī faṭaras-samāwāti wal-arḍa ḥanīfan wa mā ana minal-mushrikīn. Inna ṣalātī wa nusukī wa maḥyāya wa mamātī lillāhi Rabbil-‘ālamīna lā sharīka lah, wa bidhālika umirtu wa ana minal-muslimīn.',
+    translation:
+      'I turn my face sincerely toward the One Who originated the heavens and the earth, inclining cleanly to truth, and I am not among those who associate partners with Him. Truly my prayer, my sacrifice, my living, and my dying belong solely to Allah, Lord of all worlds.',
+    hadithSource: 'Sahih Muslim 771 · Sunan Abi Dawud 760 · Jami‘ at-Tirmidhi 3421 · Sunan an-Nasa’i 897',
+  },
+  {
+    id: 'istiftah_allahu_akbar_kabira',
+    stage: 'opening',
+    title: 'Opening Dua (Allahu Akbar Kabira — Gates of Heaven Opened)',
+    positionLabel: 'Standing · Immediately after Opening Takbir',
+    repeatLabel: '1×',
+    arabic:
+      'اللَّهُ أَكْبَرُ كَبِيرًا، وَالْحَمْدُ لِلَّهِ كَثِيرًا، وَسُبْحَانَ اللَّهِ بُكْرَةً وَأَصِيلًا',
+    transliteration:
+      'Allāhu Akbaru kabīrā, wal-ḥamdu lillāhi kathīrā, wa subḥānallāhi bukratan wa aṣīlā.',
+    translation:
+      'Allah is Most Great in greatness; abundant praise belongs to Allah; and glory be to Allah morning and evening.',
+    hadithSource: 'Sahih Muslim 601 · Sunan an-Nasa’i 885 · Jami‘ at-Tirmidhi 3592',
+    extraNote:
+      'The Prophet ﷺ said: “I was amazed by it — the gates of heaven were opened for these words!”',
+  },
+  {
+    id: 'istiftah_hamdan_kathiran',
+    stage: 'opening',
+    title: 'Opening Dua (Al-Hamdulillahi Hamdan Kathiran — Twelve Angels Competed)',
+    positionLabel: 'Standing · Entering Prayer',
+    repeatLabel: '1×',
+    arabic: 'الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ',
+    transliteration: 'Al-ḥamdu lillāhi ḥamdan kathīran ṭayyiban mubārakan fīh.',
+    translation: 'All praise belongs to Allah — abundant, pure, and blessed praise!',
+    hadithSource: 'Sahih Muslim 600 · Sunan Abi Dawud 763 · Sunan an-Nasa’i 901',
+  },
+  {
+    id: 'ruku_subbuhun',
+    stage: 'bowing_prostrating',
+    title: 'Ruku‘ & Sujud Praise (Subbuhun Quddusun — Pure Lord of Angels)',
+    positionLabel: 'During Ruku‘ or Sujud',
+    repeatLabel: '1× or 3×',
+    arabic: 'سُبُّوحٌ قُدُّوسٌ رَبُّ الْمَلَائِكَةِ وَالرُّوحِ',
+    transliteration: 'Subbūḥun Quddūsun Rabbul-malā’ikati war-rūḥ.',
+    translation:
+      'All-Glorious, All-Holy, Lord of the angels and of the Spirit (Gabriel).',
+    hadithSource: 'Sahih Muslim 487 · Sunan Abi Dawud 872 · Sunan an-Nasa’i 1048',
+  },
+  {
+    id: 'ruku_ghfirli',
+    stage: 'bowing_prostrating',
+    title: 'Ruku‘ & Sujud Forgiveness Dua (Qur’an 110 Command)',
+    positionLabel: 'Bowing (Ruku‘) and Prostrating (Sujud)',
+    repeatLabel: 'Frequently after Surah An-Nasr',
+    arabic: 'سُبْحَانَكَ اللَّهُمَّ رَبَّنَا وَبِحَمْدِكَ، اللَّهُمَّ اغْفِرْ لِي',
+    transliteration: 'Subḥānaka Allāhumma Rabbanā wa biḥamdika, Allāhumma-ghfir lī.',
+    translation:
+      'Glory be to You, O Allah, our Lord, and praise be to You; O Allah, forgive me.',
+    hadithSource: 'Sahih al-Bukhari 794, 817 · Sahih Muslim 484 · Sunan Abi Dawud 877 · Ibn Majah 889',
+  },
+  {
+    id: 'ruku_surrender',
+    stage: 'bowing_prostrating',
+    title: 'Ruku‘ Complete Surrender (Allahumma Laka Raka‘tu)',
+    positionLabel: 'While Bowed in Ruku‘',
+    repeatLabel: '1×',
+    arabic:
+      'اللَّهُمَّ لَكَ رَكَعْتُ، وَبِكَ آمَنْتُ، وَلَكَ أَسْلَمْتُ، خَشَعَ لَكَ سَمْعِي وَبَصَرِي وَمُخِّي وَعَظْمِي وَعَصَبِي',
+    transliteration:
+      'Allāhumma laka raka‘tu, wa bika āmantu, wa laka aslamtu; khasha‘a laka sam‘ī wa baṣarī wa mukhkhī wa ‘aẓmī wa ‘aṣabī.',
+    translation:
+      'O Allah, to You I bow, in You I believe, and to You I submit. My hearing, sight, marrow, bones, and sinews humble themselves before You.',
+    hadithSource: 'Sahih Muslim 771 · Sunan Abi Dawud 760 · Jami‘ at-Tirmidhi 3422 · Sunan an-Nasa’i 1051',
+  },
+  {
+    id: 'itidal_full',
+    stage: 'bowing_prostrating',
+    title: 'Full Standing Praise After Ruku‘ (I‘tidal — Filling Heavens & Earth)',
+    positionLabel: 'Standing completely upright after bowing',
+    repeatLabel: '1×',
+    arabic:
+      'رَبَّنَا لَكَ الْحَمْدُ مِلْءَ السَّمَاوَاتِ وَمِلْءَ الْأَرْضِ وَمِلْءَ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ، أَهْلَ الثَّنَاءِ وَالْمَجْدِ، أَحَقُّ مَا قَالَ الْعَبْدُ وَكُلُّنَا لَكَ عَبْدٌ',
+    transliteration:
+      'Rabbanā lakal-ḥamdu mil’as-samāwāti wa mil’al-arḍi wa mil’a mā shi’ta min shay’in ba‘d. Ahlath-thanā’i wal-majd, aḥaqqu mā qālal-‘abdu wa kullunā laka ‘abd.',
+    translation:
+      'Our Lord, to You belongs praise filling the heavens, filling the earth, and filling whatever else You will beyond them — O Worthy of all praise and glory, the truest thing a servant can say, and all of us are Your servants.',
+    hadithSource: 'Sahih Muslim 476, 477, 771 · Sunan Abi Dawud 847 · Sunan an-Nasa’i 1068',
+  },
+  {
+    id: 'sujud_all_sins',
+    stage: 'bowing_prostrating',
+    title: 'Sujud Comprehensive Forgiveness Dua (All Sins Small & Great)',
+    positionLabel: 'Prostrating deeply on all 7 bones',
+    repeatLabel: '1× in Sujud',
+    arabic:
+      'اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ: دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ',
+    transliteration:
+      'Allāhumma-ghfir lī dhanbī kullahu: diqqahū wa jillahū, wa awwalahū wa ākhirahū, wa ‘alāniyatahū wa sirrahū.',
+    translation:
+      'O Allah, forgive all my sins — the small and the great, the first and the last, the open and the secret.',
+    hadithSource: 'Sahih Muslim 483 · Sunan Abi Dawud 878',
+  },
+  {
+    id: 'sujud_satisfaction',
+    stage: 'bowing_prostrating',
+    title: 'Sujud Dua of Divine Pleasure & Protection (Tahajjud Night)',
+    positionLabel: 'Prostrating in humility',
+    repeatLabel: '1×',
+    arabic:
+      'اللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ، لَا أُحْصِي ثَنَاءً عَلَيْكَ أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ',
+    transliteration:
+      'Allāhumma innī a‘ūdhu biriḍāka min sakhaṭika, wa bimu‘āfātika min ‘uqūbatika, wa a‘ūdhu bika minka; lā uḥṣī thanā’an ‘alayka Anta kamā athnayta ‘alā nafsik.',
+    translation:
+      'O Allah, I seek refuge in Your pleasure from Your anger, in Your pardon from Your punishment, and I seek refuge in You from You. I cannot count all praises due to You; You are as You have praised Yourself.',
+    hadithSource: 'Sahih Muslim 486 · Sunan Abi Dawud 879 · Jami‘ at-Tirmidhi 3566 · Ibn Majah 3841',
+  },
+  {
+    id: 'pre_salam_abubakr',
+    stage: 'sitting_ending',
+    title: 'Abu Bakr’s Pre-Salam Dua (Forgiveness of Soul)',
+    positionLabel: 'Final sitting · After Durood Ibrahim before closing Salam',
+    repeatLabel: '1×',
+    arabic:
+      'اللَّهُمَّ إِنِّي ظَلَمْتُ نَفْسِي ظُلْمًا كَثِيرًا، وَلَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ، فَاغْفِرْ لِي مَغْفِرَةً مِنْ عِنْدِكَ وَارْحَمْنِي إِنَّكَ أَنْتَ الْغَفُورُ الرَّحِيمُ',
+    transliteration:
+      'Allāhumma innī ẓalamtu nafsī ẓulman kathīrā, wa lā yaghfirudh-dhunūba illā Anta, faghfir lī maghfiratan min ‘indika warḥamnī, innaka Antal-Ghafūrur-Raḥīm.',
+    translation:
+      'O Allah, I have greatly wronged myself, and none forgives sins except You. So grant me a great forgiveness from Yourself and have mercy on me; truly You are the Most Forgiving, Most Merciful.',
+    hadithSource: 'Sahih al-Bukhari 834, 6326 · Sahih Muslim 2705 · Jami‘ at-Tirmidhi 3531',
+    extraNote:
+      'Taught directly by the Prophet ﷺ when Abu Bakr as-Siddiq (RA) asked: “Teach me a Dua I can make inside my prayer.”',
+  },
+  {
+    id: 'pre_salam_muadh',
+    stage: 'sitting_ending',
+    title: 'Mu‘adh’s Pre-Salam Dua (Help in Dhikr, Gratitude & Excellence)',
+    positionLabel: 'Final sitting before Salam (or directly after every prayer)',
+    repeatLabel: '1× after every Salah',
+    arabic: 'اللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ',
+    transliteration: 'Allāhumma a‘innī ‘alā dhikrika wa shukrika wa ḥusni ‘ibādatik.',
+    translation:
+      'O Allah, help me to remember You, to give thanks to You, and to worship You in the best manner.',
+    hadithSource: 'Sunan Abi Dawud 1522 · Sunan an-Nasa’i 1303 · Musnad Ahmad 22119 (Sahih)',
+    extraNote:
+      'The Prophet ﷺ held Mu‘adh ibn Jabal’s hand and said: “By Allah, I love you, Mu‘adh! Never forget to say this at the end of every prayer.”',
+  },
+  {
+    id: 'istikharah_full',
+    stage: 'qunut_janazah',
+    title: 'Complete Salat al-Istikharah Dua (Guidance in Decisions)',
+    positionLabel: 'After 2 Rak‘ahs of Istikharah (name your exact decision inside)',
+    repeatLabel: '1×',
+    arabic:
+      'اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ',
+    transliteration:
+      'Allāhumma innī astakhīruka bi‘ilmika, wa astaqdiruka biqudratika, wa as’aluka min faḍlikal-‘aẓīm, fa-innaka taqdiru wa lā aqdir, wa ta‘lamu wa lā a‘lam, wa Anta ‘Allāmul-ghuyūb. Allāhumma in kunta ta‘lamu anna hādhal-amra khayrun lī fī dīnī wa ma‘āshī wa ‘āqibati amrī faqdurhu lī wa yassirhu lī thumma bārik lī fīh; wa in kunta ta‘lamu anna hādhal-amra sharrun lī fī dīnī wa ma‘āshī wa ‘āqibati amrī faṣrifhu ‘annī waṣrifnī ‘anhu waqdur liyal-khayra ḥaythu kāna thumma arḍinī bih.',
+    translation:
+      'O Allah, I seek Your guidance by Your knowledge, I seek ability by Your power, and I ask You of Your immense bounty; for You have power while I do not, You know while I do not, and You are the Knower of all unseen matters. O Allah, if You know this matter is good for me in my religion, livelihood, and ultimate outcome, decree it for me, make it easy, and bless it for me; and if You know it is harmful for me, turn it away from me, turn me away from it, decree good for me wherever it may be, and make me pleased with it.',
+    hadithSource: 'Sahih al-Bukhari 1162 · Sunan Abi Dawud 1538 · Jami‘ at-Tirmidhi 480',
+  },
+  {
+    id: 'eid_takbirat_text',
+    stage: 'qunut_janazah',
+    title: 'Eid Takbirat & Days of Tashriq Chant',
+    positionLabel: 'Walking to Eid Prayer & after Fard Prayers (9–13 Dhu al-Hijjah)',
+    repeatLabel: 'Abundantly',
+    arabic:
+      'اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، وَلِلَّهِ الْحَمْدُ',
+    transliteration:
+      'Allāhu Akbar, Allāhu Akbar, Lā ilāha illallāh, wallāhu Akbar, Allāhu Akbar, wa lillāhil-ḥamd.',
+    translation:
+      'Allah is the Greatest, Allah is the Greatest; there is no deity worthy of worship except Allah; Allah is the Greatest, Allah is the Greatest, and to Allah belongs all praise.',
+    hadithSource: 'Musannaf Ibn Abi Shaybah · Reported from Ibn Mas‘ud & ‘Umar (RA)',
+  },
+  {
+    id: 'after_no_preventer',
+    stage: 'after_salah',
+    title: 'Post-Salah Tawhid & Contentment Dua (La Mani‘a Lima A‘tayta)',
+    positionLabel: 'Seated after Fard Salah right after Allahumma Antas-Salam',
+    repeatLabel: '1×',
+    arabic:
+      'لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، اللَّهُمَّ لَا مَانِعَ لِمَا أَعْطَيْتَ، وَلَا مُعْطِيَ لِمَا مَنَعْتَ، وَلَا يَنْفَعُ ذَا الْجَدِّ مِنْكَ الْجَدُّ',
+    transliteration:
+      'Lā ilāha illallāhu waḥdahū lā sharīka lah, lahul-mulku wa lahul-ḥamdu wa Huwa ‘alā kulli shay’in qadīr. Allāhumma lā māni‘a limā a‘ṭayta, wa lā mu‘ṭiya limā mana‘ta, wa lā yanfa‘u dhal-jaddi minkal-jadd.',
+    translation:
+      'None has the right to be worshipped but Allah alone, without partner; to Him belongs all sovereignty and praise, and He is over all things Capable. O Allah, none can withhold what You give, none can give what You withhold, and wealth or status cannot benefit anyone against Your decree.',
+    hadithSource: 'Sahih al-Bukhari 844 · Sahih Muslim 593 · Sunan Abi Dawud 1505 · Sunan an-Nasa’i 1341',
+  },
 ];
+
+/**
+ * Single pure Sahih-Hadith Vertical Line of Namaz Posture ("Pray as you have seen me praying")
+ * Compulsory Pillars (Fard) marked cleanly with isCompulsory: true -> rendered in Gold.
+ */
+export const SAHIH_POSTURE_TIMELINE: SahihPostureStep[] = [
+  {
+    stepNumber: 1,
+    postureKey: 'standing',
+    title: '1. Face Qiblah Standing & Intend in Your Heart',
+    arabicTitle: 'الْقِيَامُ وَالنِّيَّةُ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar)',
+    whenSaid: 'Before opening the prayer — standing upright with calm feet shoulder-width apart',
+    postureDetails:
+      'Stand upright facing the Ka‘bah (Qiblah) with eyes lowered gently toward where your forehead will touch in Sujud. Form a quiet, sincere intention (Niyyah) in your heart for the specific prayer — never uttering intention aloud, as no Sahih Hadith narrates verbal intention.',
+    whatToSayArabic: 'النِّيَّةُ مَحَلُّهَا الْقَلْبُ',
+    whatToSayTransliteration: 'Silent heart intention (no spoken words)',
+    whatToSayMeaning:
+      'Actions are judged solely by sincere heart intentions; standing upright facing Qiblah is a Compulsory pillar for every able worshipper.',
+    allHadithReferences: [
+      'Qur’an 2:144 (Qiblah)',
+      'Sahih al-Bukhari 1 (Intentions)',
+      'Sahih al-Bukhari 631 (“Pray as you saw me pray”)',
+      'Sahih al-Bukhari 757 & 1117 (Standing Pillar)',
+      'Sahih Muslim 1907',
+    ],
+  },
+  {
+    stepNumber: 2,
+    postureKey: 'standing',
+    title: '2. Takbirat al-Ihram (Opening Takbir)',
+    arabicTitle: 'تَكْبِيرَةُ الْإِحْرَامِ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar)',
+    whenSaid: 'At the exact moment of entering Salah while raising both hands',
+    postureDetails:
+      'Raise both open palms (fingers naturally together, not stiffly spread) parallel to your shoulders or earlobes facing Qiblah while saying “Allahu Akbar”. Once spoken, worldly speech and distractions are sealed outside.',
+    whatToSayArabic: 'اللَّهُ أَكْبَرُ',
+    whatToSayTransliteration: 'Allāhu Akbar',
+    whatToSayMeaning:
+      'Allah is the Greatest. The Prophet ﷺ said: “Its key is purification, its opening barrier is the Takbir, and its closing seal is the Taslim.”',
+    allHadithReferences: [
+      'Sahih al-Bukhari 735, 738 (Raising hands to shoulders/ears)',
+      'Sahih Muslim 390, 498',
+      'Sunan Abi Dawud 61, 722',
+      'Jami‘ at-Tirmidhi 238, 255',
+      'Sunan an-Nasa’i 876',
+      'Sunan Ibn Majah 858',
+    ],
+    linkedDuaIds: ['takbir'],
+  },
+  {
+    stepNumber: 3,
+    postureKey: 'hands_folded',
+    title: '3. Fold Right Hand Over Left & Recite Opening Dua (Istiftah)',
+    arabicTitle: 'الْقَبْضُ وَدُعَاءُ الِاسْتِفْتَاحِ',
+    isCompulsory: false,
+    rulingLabel: 'Authentic Sunnah',
+    whenSaid: 'Quietly in the 1st rak‘ah right after Takbirat al-Ihram and before Al-Fatihah',
+    postureDetails:
+      'Place the palm of your right hand over the back of your left hand, wrist, and forearm on your chest (or slightly above the navel). Keep gaze steady toward the Sujud spot — never look up to the sky (Sahih al-Bukhari 750).',
+    whatToSayArabic:
+      'سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ وَتَبَارَكَ اسْمُكَ وَتَعَالَى جَدُّكَ وَلَا إِلَهَ غَيْرُكَ',
+    whatToSayTransliteration:
+      'Subḥānaka Allāhumma wa biḥamdika, wa tabāraka-smuka, wa ta‘ālā jadduka, wa lā ilāha ghayruk.',
+    whatToSayMeaning:
+      'Glory and praise be to You, O Allah; blessed is Your Name, exalted is Your Majesty, and there is no deity besides You. (Or recite “Allāhumma bā‘id baynī…” from Bukhari 744.)',
+    allHadithReferences: [
+      'Sahih al-Bukhari 740 (Right hand over left forearm), 744, 750',
+      'Sahih Muslim 401, 598, 771',
+      'Sunan Abi Dawud 759, 776',
+      'Jami‘ at-Tirmidhi 243, 252',
+      'Sunan an-Nasa’i 887, 899',
+      'Sunan Ibn Majah 809',
+    ],
+    linkedDuaIds: ['sana', 'istiftah_alt', 'istiftah_wajjahtu', 'istiftah_allahu_akbar_kabira'],
+  },
+  {
+    stepNumber: 4,
+    postureKey: 'hands_folded',
+    title: '4. Recite Ta‘awwudh, Surah Al-Fatihah & Additional Surah',
+    arabicTitle: 'الْقِرَاءَةُ وَالْفَاتِحَةُ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar · Al-Fatihah)',
+    whenSaid: 'In every rak‘ah (add a second Surah in the 1st and 2nd rak‘ahs)',
+    postureDetails:
+      'Seek refuge in Allah silently, recite Bismillah softly, then recite Surah Al-Fatihah distinctly verse by verse (pausing cleanly at each Ayah ending — Abu Dawud 4001), ending with “Āmīn”. In rak‘ahs 1 & 2, recite another Surah calmly afterward.',
+    whatToSayArabic:
+      'أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ ۝ بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ... آمِين',
+    whatToSayTransliteration:
+      'A‘ūdhu billāhi minash-shayṭānir-rajīm · Bismillāhir-Raḥmānir-Raḥīm · [Surah Al-Fatihah] · Āmīn',
+    whatToSayMeaning:
+      '“There is no valid prayer for one who does not recite the Opening of the Book (Al-Fatihah).” Reciting Al-Fatihah in every rak‘ah is Compulsory.',
+    allHadithReferences: [
+      'Sahih al-Bukhari 756, 761, 780',
+      'Sahih Muslim 394, 396',
+      'Sunan Abi Dawud 822, 932, 4001',
+      'Jami‘ at-Tirmidhi 247, 248',
+      'Sunan an-Nasa’i 910, 926',
+      'Sunan Ibn Majah 837',
+    ],
+    linkedDuaIds: ['taawwudh', 'fatihah'],
+  },
+  {
+    stepNumber: 5,
+    postureKey: 'bowing',
+    title: '5. Ruku‘ (Calm Bowing with Level Spine)',
+    arabicTitle: 'الرُّكُوعُ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar)',
+    whenSaid: 'Raise hands saying “Allāhu Akbar” while descending; recite Tasbih while settled flat',
+    postureDetails:
+      'Raise both hands to shoulders saying “Allāhu Akbar”, then bow cleanly with palms grasping knees tightly (fingers spaced apart), arms held slightly away from the ribcage, back completely level like water wouldn’t spill, and head aligned evenly with the spine (neither raised nor dropped). Settle still with complete tranquility (Tuma’ninah).',
+    whatToSayArabic: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
+    whatToSayTransliteration: 'Subḥāna Rabbiyal-‘Aẓīm (3× or more in odd counts)',
+    whatToSayMeaning:
+      'Glory be to my Lord, the Most Great. Pause calmly until every bone and joint settles comfortably in bowing.',
+    allHadithReferences: [
+      'Sahih al-Bukhari 735, 757, 792, 794, 828',
+      'Sahih Muslim 484, 487, 498, 772',
+      'Sunan Abi Dawud 730, 859, 870',
+      'Jami‘ at-Tirmidhi 260, 261',
+      'Sunan an-Nasa’i 1027, 1044',
+      'Sunan Ibn Majah 872, 888',
+    ],
+    linkedDuaIds: ['ruku', 'ruku_subbuhun', 'ruku_ghfirli', 'ruku_surrender'],
+  },
+  {
+    stepNumber: 6,
+    postureKey: 'rising',
+    title: '6. I‘tidal (Rising Completely Upright After Ruku‘)',
+    arabicTitle: 'الِاعْتِدَالُ بَعْدَ الرُّكُوعِ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar)',
+    whenSaid: 'Say “Sami‘Allāhu liman ḥamidah” while rising; say “Rabbanā wa lakal-ḥamd” once standing',
+    postureDetails:
+      'Raise both hands while rising straight until EVERY vertebra returns squarely to its upright resting place with complete stillness. Never rush from Ruku‘ straight down to Sujud — Allah does not look at a prayer where one’s spine does not straighten upright between Ruku‘ and Sujud (Ahmad 16297).',
+    whatToSayArabic:
+      'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ ۝ رَبَّنَا وَلَكَ الْحَمْدُ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ',
+    whatToSayTransliteration:
+      'Sami‘Allāhu liman ḥamidah · Rabbanā wa lakal-ḥamdu ḥamdan kathīran ṭayyiban mubārakan fīh.',
+    whatToSayMeaning:
+      'Allah hears whoever praises Him. Our Lord, to You belongs abundant, pure, and blessed praise!',
+    allHadithReferences: [
+      'Sahih al-Bukhari 735, 789, 795, 799, 800',
+      'Sahih Muslim 392, 471, 476, 771',
+      'Sunan Abi Dawud 847, 855',
+      'Jami‘ at-Tirmidhi 266',
+      'Sunan an-Nasa’i 1061, 1068',
+      'Musnad Ahmad 16297',
+    ],
+    linkedDuaIds: ['itidal', 'itidal_full'],
+  },
+  {
+    stepNumber: 7,
+    postureKey: 'prostrating',
+    title: '7. First Sujud (Prostration on All Seven Bones)',
+    arabicTitle: 'السَّجْدَةُ الْأُولَى',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar)',
+    whenSaid: 'Say “Allāhu Akbar” descending (no hand raise); recite Tasbih & Dua once grounded',
+    postureDetails:
+      'Touch down smoothly and rest ALL 7 bones firmly on the floor: (1) Forehead AND nose together, (2–3) both flat palms beside shoulders/ears fingers pointing Qiblah, (4–5) both knees, and (6–7) undersides of toes of both feet pressed toward Qiblah with heels together. Lift forearms completely off the ground and keep elbows comfortably out from your sides.',
+    whatToSayArabic: 'سُبْحَانَ رَبِّيَ الْأَعْلَى',
+    whatToSayTransliteration: 'Subḥāna Rabbiyal-A‘lā (3×) + heartfelt Dua',
+    whatToSayMeaning:
+      'Glory be to my Lord, the Most High. “The closest a servant comes to his Lord is while in prostration — so increase your supplication there.”',
+    allHadithReferences: [
+      'Sahih al-Bukhari 803, 807, 809, 812, 822',
+      'Sahih Muslim 482, 483, 490, 493, 772',
+      'Sunan Abi Dawud 870, 894, 897',
+      'Jami‘ at-Tirmidhi 272, 273, 277',
+      'Sunan an-Nasa’i 1094, 1101',
+      'Sunan Ibn Majah 883, 892',
+    ],
+    linkedDuaIds: ['sujud', 'sujud_all_sins', 'sujud_satisfaction'],
+  },
+  {
+    stepNumber: 8,
+    postureKey: 'sitting',
+    title: '8. Jalsah (Calm Upright Sitting Between the Two Sujuds)',
+    arabicTitle: 'الْجَلْسَةُ بَيْنَ السَّجْدَتَيْنِ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar)',
+    whenSaid: 'Rise saying “Allāhu Akbar”, sit calmly upright (Iftirash) and ask forgiveness',
+    postureDetails:
+      'Say “Allāhu Akbar” while rising, flatten your left foot and sit squarely upon it while keeping your right foot propped upright with toes pointing toward the Qiblah (Iftirash). Place palms comfortably on thighs near knees. Pause until every bone settles peacefully before descending again.',
+    whatToSayArabic: 'رَبِّ اغْفِرْ لِي، وَارْحَمْنِي، وَاهْدِنِي، وَاجْبُرْنِي، وَارْزُقْنِي',
+    whatToSayTransliteration:
+      'Rabbighfir lī, warḥamnī, wahdinī, wajburnī, warzuqnī (or “Rabbighfir lī” twice).',
+    whatToSayMeaning:
+      'My Lord, forgive me, have mercy on me, guide me, mend me, and grant me provision. Never skip settling upright here.',
+    allHadithReferences: [
+      'Sahih al-Bukhari 757, 820, 828',
+      'Sahih Muslim 471, 498',
+      'Sunan Abi Dawud 850, 960',
+      'Jami‘ at-Tirmidhi 284',
+      'Sunan an-Nasa’i 1145',
+      'Sunan Ibn Majah 897, 898',
+    ],
+    linkedDuaIds: ['jalsah'],
+  },
+  {
+    stepNumber: 9,
+    postureKey: 'prostrating',
+    title: '9. Second Sujud (Completing the Rak‘ah)',
+    arabicTitle: 'السَّجْدَةُ الثَّانِيَةُ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar)',
+    whenSaid: 'Say “Allāhu Akbar” going down; recite Tasbih & Dua calmly while settled',
+    postureDetails:
+      'Perform the second prostration on all 7 bones with the exact same stillness and lifted forearms as the first. Then push up to stand for the next rak‘ah (resting for a brief moment seated — Jalsat al-Istirahah — per Bukhari 823) saying “Allāhu Akbar”.',
+    whatToSayArabic: 'سُبْحَانَ رَبِّيَ الْأَعْلَى ۝ اللَّهُ أَكْبَرُ',
+    whatToSayTransliteration: 'Subḥāna Rabbiyal-A‘lā (3×) · Allāhu Akbar (rising)',
+    whatToSayMeaning:
+      'Completes one full rak‘ah. Repeat steps 4–9 cleanly for the 2nd rak‘ah.',
+    allHadithReferences: [
+      'Sahih al-Bukhari 757, 823, 824',
+      'Sahih Muslim 482, 490',
+      'Sunan Abi Dawud 844',
+      'Musnad Ahmad 2247',
+    ],
+    linkedDuaIds: ['sujud'],
+  },
+  {
+    stepNumber: 10,
+    postureKey: 'sitting',
+    title: '10. Middle Sitting & At-Tashahhud (After 2nd Rak‘ah)',
+    arabicTitle: 'التَّشَهُّدُ الْأَوَّلُ',
+    isCompulsory: false,
+    rulingLabel: 'Strongly Emphasized (Wajib / Confirmed Sunnah)',
+    whenSaid: 'After finishing the 2nd Sujud of the 2nd rak‘ah (in 3- and 4-rak‘ah prayers)',
+    postureDetails:
+      'Sit in Iftirash (on flattened left foot, right toes braced toward Qiblah). Left palm rests open on left knee; curl ring & pinky fingers of right hand, make a gentle circle with thumb & middle finger, and raise the right index finger toward Qiblah keeping gaze on it. After Tashahhud, rise raising hands to shoulders saying “Allāhu Akbar” (Bukhari 739).',
+    whatToSayArabic:
+      'التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللَّهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
+    whatToSayTransliteration:
+      'At-taḥiyyātu lillāhi waṣ-ṣalawātu waṭ-ṭayyibāt… Ash-hadu an lā ilāha illallāh, wa ash-hadu anna Muḥammadan ‘abduhū wa rasūluh.',
+    whatToSayMeaning:
+      'Keep this middle sitting crisp and moderate without lengthening into extra Duas before rising for the 3rd rak‘ah (reciting only Al-Fatihah silently in rak‘ahs 3 & 4 of Fard).',
+    allHadithReferences: [
+      'Sahih al-Bukhari 739, 827, 830, 831',
+      'Sahih Muslim 402, 579, 580',
+      'Sunan Abi Dawud 968, 986',
+      'Jami‘ at-Tirmidhi 289, 294',
+      'Sunan an-Nasa’i 1168, 1265',
+      'Sunan Ibn Majah 899',
+    ],
+    linkedDuaIds: ['tashahhud'],
+  },
+  {
+    stepNumber: 11,
+    postureKey: 'sitting',
+    title: '11. Final Sitting (Tawarruk), Tashahhud, Durood & Pre-Salam Duas',
+    arabicTitle: 'الْجُلُوسُ الْأَخِيرُ وَالصَّلَاةُ الْإِبْرَاهِيمِيَّةُ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar · Final Sitting)',
+    whenSaid: 'Seated at the end of the final rak‘ah before closing Salam',
+    postureDetails:
+      'In prayers with two sittings (3- & 4-rak‘ah prayers), sit in Tawarruk: rest your left hip directly on the ground, tuck the left shin underneath your right leg, and keep your right foot propped upright facing Qiblah (Bukhari 828). Point the right index finger cleanly while reciting Tashahhud, then Durood Ibrahim, then the 4 Protections & personal Prophetic Duas.',
+    whatToSayArabic:
+      'التَّحِيَّاتُ... ۝ اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ... ۝ اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ...',
+    whatToSayTransliteration:
+      'At-Tashahhud · Allāhumma ṣalli ‘alā Muḥammad… (Durood Ibrahim) · Allāhumma innī a‘ūdhu bika min ‘adhābi jahannam…',
+    whatToSayMeaning:
+      'Complete praise of Allah, peace & blessings upon Prophet Muhammad ﷺ and Ibrahim (AS), and earnest refuge from Hellfire, the grave, trials of life/death, and the Dajjal — then ask Allah freely from authentic Duas!',
+    allHadithReferences: [
+      'Sahih al-Bukhari 828 (Tawarruk sitting), 831, 834, 835, 3370',
+      'Sahih Muslim 402, 406, 588, 2705',
+      'Sunan Abi Dawud 963, 976, 1522',
+      'Jami‘ at-Tirmidhi 292, 3531',
+      'Sunan an-Nasa’i 1261, 1287, 1303',
+    ],
+    linkedDuaIds: ['tashahhud', 'durood', 'pre_salam', 'pre_salam_abubakr', 'pre_salam_muadh'],
+  },
+  {
+    stepNumber: 12,
+    postureKey: 'salam',
+    title: '12. Closing Taslim (Right then Left) & Post-Salah Adhkar',
+    arabicTitle: 'التَّسْلِيمُ وَالْأَذْكَارُ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory (Fard Pillar · Closing Taslim)',
+    whenSaid: 'Turning the face smoothly right until cheek is visible from behind, then left',
+    postureDetails:
+      'Turn your head calmly to the right saying “As-salāmu ‘alaykum wa raḥmatullāh”, then turn smoothly to the left repeating “As-salāmu ‘alaykum wa raḥmatullāh”. Never wave your palms sideways when saying Salam (Sahih Muslim 431). Remain seated briefly for Istighfar (3×), Tasbih Fatimah (33·33·34), and Ayat al-Kursi.',
+    whatToSayArabic:
+      'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ ۝ أَسْتَغْفِرُ اللَّهَ (٣) ۝ اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ',
+    whatToSayTransliteration:
+      'As-salāmu ‘alaykum wa raḥmatullāh (Right & Left) · Astaghfirullāh (3×) · Allāhumma Antas-Salām…',
+    whatToSayMeaning:
+      'Peace and mercy of Allah be upon you (exiting Salah cleanly), followed immediately by seeking forgiveness and glorifying Allah.',
+    allHadithReferences: [
+      'Sahih al-Bukhari 837, 844, 6329',
+      'Sahih Muslim 431, 582, 591, 593, 597',
+      'Sunan Abi Dawud 996, 1505, 1523',
+      'Jami‘ at-Tirmidhi 295',
+      'Sunan an-Nasa’i 1319, 1341, 9928',
+    ],
+    linkedDuaIds: ['salam', 'after_istighfar', 'after_no_preventer', 'tasbih_fatimah'],
+  },
+];
+
+/**
+ * Complete Wudu Steps highlighting Gold Compulsory Pillars (Qur'an 5:6) vs Authentic Sunnah steps.
+ */
+export const WUDU_COMPULSORY_TIMELINE: WuduVerticalStep[] = [
+  {
+    stepNumber: 1,
+    title: '1. Heart Intention (Niyyah) & Say Bismillah',
+    arabicTitle: 'النِّيَّةُ وَالتَّسْمِيَةُ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory Condition & Opening (Niyyah + Bismillah)',
+    arabicDua: 'بِسْمِ اللَّهِ',
+    transliteration: 'Bismillāh',
+    duaMeaning: 'In the name of Allah (whispered silently if inside a restroom).',
+    instruction:
+      'Intend calmly in your heart to purify yourself for Salah (Bukhari 1) and begin in the name of Allah (“There is no complete Wudu for one who does not mention Allah’s name upon it” — Abu Dawud 101).',
+    references: ['Sahih al-Bukhari 1', 'Sunan Abi Dawud 101', 'Jami‘ at-Tirmidhi 25', 'Sunan Ibn Majah 399'],
+  },
+  {
+    stepNumber: 2,
+    title: '2. Wash Both Hands to the Wrists (3×)',
+    arabicTitle: 'غَسْلُ الْكَفَّيْنِ',
+    isCompulsory: false,
+    rulingLabel: 'Authentic Sunnah',
+    instruction:
+      'Wash both palms, backs of hands, and wrists three times cleanly, interlacing fingers and moving tight rings so water reaches beneath.',
+    references: ['Sahih al-Bukhari 159, 164', 'Sahih Muslim 226', 'Sunan Abi Dawud 142'],
+  },
+  {
+    stepNumber: 3,
+    title: '3. Rinse Mouth (Madmadah) & Cleanse Nostrils (Istinshaq) (3×)',
+    arabicTitle: 'الْمَضْمَضَةُ وَالِاسْتِنْشَاقُ',
+    isCompulsory: false,
+    rulingLabel: 'Emphasized Sunnah (Part of Face Purity)',
+    instruction:
+      'Take one handful of fresh water to rinse the mouth thoroughly and draw lightly into the nostrils, exhaling gently using the left hand (3×). Avoid deep inhaling while fasting (Abu Dawud 142).',
+    references: ['Sahih al-Bukhari 161, 185', 'Sahih Muslim 237', 'Sunan Abi Dawud 140, 142', 'Jami‘ at-Tirmidhi 38'],
+  },
+  {
+    stepNumber: 4,
+    title: '4. Wash the Entire Face Completely',
+    arabicTitle: 'غَسْلُ الْوَجْهِ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory Pillar (Fard · Qur’an 5:6)',
+    instruction:
+      'Wash the entire face from the normal hairline down beneath the chin, and from earlobe to earlobe (once is Compulsory; 3× is Sunnah). Run wet fingers gently through a thick beard (Abu Dawud 145).',
+    references: ['Qur’an 5:6 (“Wash your faces…”)', 'Sahih al-Bukhari 140, 159', 'Sahih Muslim 226', 'Sunan Abi Dawud 145'],
+  },
+  {
+    stepNumber: 5,
+    title: '5. Wash Both Forearms Up To & Including the Elbows',
+    arabicTitle: 'غَسْلُ الْيَدَيْنِ إِلَى الْمِرْفَقَيْنِ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory Pillar (Fard · Qur’an 5:6)',
+    instruction:
+      'Wash the right forearm starting from the fingertips all the way up past the elbow joint completely, then the left forearm (once is Compulsory; 3× is Sunnah). Never leave dry spots behind the elbows.',
+    references: ['Qur’an 5:6 (“…and your arms to the elbows”)', 'Sahih al-Bukhari 159, 168', 'Sahih Muslim 246'],
+  },
+  {
+    stepNumber: 6,
+    title: '6. Wipe the Wet Head (Masah) & Clean Ears',
+    arabicTitle: 'مَسْحُ الرَّأْسِ وَالْأُذُنَيْنِ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory Pillar (Fard · Qur’an 5:6)',
+    instruction:
+      'With freshly wetted hands, wipe smoothly across the head from the front hairline to the nape of the neck and back again once (Compulsory). Immediately clean the inner curves and outer backs of both ears using the same moisture (Sunnah — Abu Dawud 121).',
+    references: ['Qur’an 5:6 (“…wipe over your heads”)', 'Sahih al-Bukhari 185', 'Sahih Muslim 235', 'Sunan Abi Dawud 121'],
+  },
+  {
+    stepNumber: 7,
+    title: '7. Wash Both Feet Up To & Covering Both Ankles',
+    arabicTitle: 'غَسْلُ الرِّجْلَيْنِ إِلَى الْكَعْبَيْنِ',
+    isCompulsory: true,
+    rulingLabel: 'Compulsory Pillar (Fard · Qur’an 5:6)',
+    instruction:
+      'Wash the right foot then the left foot cleanly including both ankle bones and backs of the heels, running the left pinky finger between every toe (Abu Dawud 148). “Woe to the dry heels from the Fire!” (Bukhari 60). Sequence (Tartib) & continuity without long dry pauses are Compulsory.',
+    references: ['Qur’an 5:6 (“…and wash your feet to the ankles”)', 'Sahih al-Bukhari 60, 159', 'Sahih Muslim 241', 'Sunan Abi Dawud 148'],
+  },
+  {
+    stepNumber: 8,
+    title: '8. Recite the Closing Shahadah & Dua of Tawbah',
+    arabicTitle: 'الشَّهَادَةُ بَعْدَ الْوُضُوءِ',
+    isCompulsory: false,
+    rulingLabel: 'Authentic Sunnah (8 Gates of Paradise Open)',
+    arabicDua:
+      'أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ ۝ اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ',
+    transliteration:
+      'Ash-hadu an lā ilāha illallāhu waḥdahū lā sharīka lah, wa ash-hadu anna Muḥammadan ‘abduhū wa rasūluh. Allāhumma-j‘alnī minat-tawwābīna waj‘alnī minal-mutaṭahhirīn.',
+    duaMeaning:
+      'I bear witness that there is no deity except Allah alone without partner, and Muhammad is His servant and Messenger. O Allah, make me among those who constantly repent and those who purify themselves. (Whoever says this cleanly after Wudu has all eight gates of Paradise opened to enter from whichever they wish — Sahih Muslim 234 & Tirmidhi 55!)',
+    instruction:
+      'Turn face gently upward/forward after drying off or finishing and recite this Shahadah & Dua quietly.',
+    references: ['Sahih Muslim 234', 'Jami‘ at-Tirmidhi 55', 'Sunan Abi Dawud 169', 'Sunan Ibn Majah 470'],
+  },
+];
+
+export const WUDU_NULLIFIERS = [
+  'Anything exiting from the front or back private passages (urine, stool, wind/gas — Bukhari 135, Muslim 225).',
+  'Deep sleep lying down where awareness is completely lost (Abu Dawud 203; light dozing sitting upright firmly does not break Wudu — Muslim 376).',
+  'Loss of consciousness, fainting, or intoxication.',
+  'Direct skin-to-skin contact with private parts without barrier (Abu Dawud 181 — scholars differ respectfully; washing again is cautious).',
+  'Eating camel meat (Sahih Muslim 360 — obligatory in Hanbali fiqh; encouraged cautiously elsewhere).',
+  'Heavy flowing blood/pus or mouthful vomiting breaks Wudu according to the Hanafi school (based on Tirmidhi 87 & Companion reports).',
+];
+
 
 export const SALAH_RULES_SECTIONS: SalahRulesSection[] = [
   {

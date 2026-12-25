@@ -257,9 +257,9 @@ export const ImanAnalysisView: React.FC<ImanAnalysisViewProps> = ({
   }).format(new Date());
 
   return (
-    <div className="flex-1 flex flex-col h-full bg-white dark:bg-black text-black dark:text-white overflow-y-auto select-none">
+    <div className="flex-1 min-h-0 block bg-white dark:bg-black text-black dark:text-white overflow-y-auto overflow-x-clip select-none">
       {/* Top App Bar with Back to Dashboard */}
-      <header className="sticky top-0 z-30 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 px-4 py-3">
+      <header className="sticky top-0 z-30 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-neutral-200 dark:border-neutral-800 px-4 py-3 shrink-0">
         <div className="max-w-3xl mx-auto flex items-center justify-between pb-3">
           <div className="flex items-center gap-3 min-w-0">
             <button

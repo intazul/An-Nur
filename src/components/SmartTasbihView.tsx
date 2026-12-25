@@ -247,9 +247,9 @@ export const SmartTasbihView: React.FC<SmartTasbihViewProps> = ({
   const strokeOffset = circumference - (circumference * presetProgressPercent) / 100;
 
   return (
-    <div className="flex-1 flex flex-col justify-between max-w-md w-full mx-auto min-h-screen bg-white dark:bg-black text-black dark:text-white px-5 pt-2 pb-5 overflow-y-auto select-none">
+    <div className="flex-1 min-h-0 block max-w-md w-full mx-auto bg-white dark:bg-black text-black dark:text-white px-5 pt-2 pb-6 overflow-y-auto overflow-x-clip select-none">
       {/* 1. Minimalist Header */}
-      <header className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800">
+      <header className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
         <button
           onClick={onBackToDashboard}
           className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-full text-black dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors active:scale-95"
@@ -322,7 +322,7 @@ export const SmartTasbihView: React.FC<SmartTasbihViewProps> = ({
       {activeTab === 'counter' ? (
         <>
           {/* Preset Selector Strip */}
-          <div className="flex gap-1.5 overflow-x-auto no-scrollbar py-1 text-xs">
+          <div className="flex flex-wrap gap-1.5 py-1 text-xs">
             {PRESETS.map((p, idx) => (
               <button
                 key={p.id}
@@ -330,7 +330,7 @@ export const SmartTasbihView: React.FC<SmartTasbihViewProps> = ({
                   setSelectedPresetIndex(idx);
                   setCurrentCount(0);
                 }}
-                className={`px-3.5 py-2 rounded-full border whitespace-nowrap font-semibold transition-all text-xs active:scale-95 shrink-0 ${
+                className={`px-3 py-1.5 rounded-full border font-semibold transition-all text-xs active:scale-95 ${
                   selectedPresetIndex === idx
                     ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white'
                     : 'bg-white dark:bg-black text-neutral-600 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400 dark:hover:border-neutral-600'

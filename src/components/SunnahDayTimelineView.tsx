@@ -24,6 +24,7 @@ import {
   resolvePropheticTimelineWindows,
 } from '../data/propheticDayTimeline';
 import { PrayerStatus } from '../utils/prayerTimes';
+import { HighlightedText } from './HighlightedText';
 
 interface SunnahDayTimelineViewProps {
   prayerStatus: PrayerStatus;
@@ -348,7 +349,7 @@ export const SunnahDayTimelineView: React.FC<SunnahDayTimelineViewProps> = ({
                         {idx + 1}
                       </span>
                       <p className="text-xs font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed">
-                        {step}
+                        <HighlightedText text={step} />
                       </p>
                     </div>
                   ))}
@@ -376,7 +377,7 @@ export const SunnahDayTimelineView: React.FC<SunnahDayTimelineViewProps> = ({
                           </h4>
                         </div>
                         <p className="text-xs font-medium text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                          {item.detail}
+                          <HighlightedText text={item.detail} />
                         </p>
                         <span className="inline-block text-[10.5px] font-bold text-[#8F680C] dark:text-[#E5C158]">
                           {item.reference}
@@ -417,7 +418,7 @@ export const SunnahDayTimelineView: React.FC<SunnahDayTimelineViewProps> = ({
                           {dua.transliteration}
                         </p>
                         <p className="text-xs font-medium text-neutral-800 dark:text-neutral-200 leading-relaxed">
-                          “{dua.translation}”
+                          “<HighlightedText text={dua.translation} />”
                         </p>
                         <span className="inline-block text-[10.5px] font-bold text-[#8F680C] dark:text-[#E5C158]">
                           {dua.reference}
@@ -447,7 +448,7 @@ export const SunnahDayTimelineView: React.FC<SunnahDayTimelineViewProps> = ({
                           {act.title}
                         </h4>
                         <p className="text-xs font-medium text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                          {act.detail}
+                          <HighlightedText text={act.detail} />
                         </p>
                         <span className="inline-block text-[10.5px] font-bold text-[#8F680C] dark:text-[#E5C158]">
                           {act.reference}

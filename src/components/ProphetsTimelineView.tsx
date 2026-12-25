@@ -26,6 +26,7 @@ import {
   TimelineRevelation,
 } from '../types/timeline';
 import { PROPHETS_CHRONOLOGY, SIRAH_ERA_META, SIRAH_EVENTS } from '../data/prophetsTimeline';
+import { HighlightedText } from './HighlightedText';
 
 interface ProphetsTimelineViewProps {
   profile: UserProfileData;
@@ -291,7 +292,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
               <div>
                 <p className="text-xs font-bold text-black dark:text-white">{rev.ayahRangeLabel}</p>
                 <p className="text-xs text-neutral-700 dark:text-neutral-300 mt-1 leading-relaxed">
-                  {rev.contextEnglish}
+                  <HighlightedText text={rev.contextEnglish} />
                 </p>
               </div>
 
@@ -343,7 +344,9 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
                 <span className="font-mono text-right">{hadith.source}</span>
               </div>
 
-              <p className="text-xs leading-relaxed font-medium">“{hadith.textEnglish}”</p>
+              <p className="text-xs leading-relaxed font-medium">
+                “<HighlightedText text={hadith.textEnglish} />”
+              </p>
               <p className="text-[11px] opacity-80">— Narrated by {hadith.narrator}</p>
             </div>
           ))}
@@ -498,7 +501,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
         {/* Sub-filters */}
         {activeTab === 'sirah' && (
           <div className="space-y-2">
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
               {(
                 [
                   { id: 'all', label: 'All Events' },
@@ -511,7 +514,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
                 <button
                   key={item.id}
                   onClick={() => setCategoryFilter(item.id)}
-                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all ${
+                  className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                     categoryFilter === item.id
                       ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                       : 'bg-white text-black border-neutral-300 dark:bg-black dark:text-white dark:border-neutral-700'
@@ -523,12 +526,12 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
             </div>
 
             {categoryFilter === 'all' && !normalizedQuery && (
-              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {ERA_ORDER.map((era, idx) => (
                   <button
                     key={era}
                     onClick={() => scrollToEra(era)}
-                    className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-[10px] font-bold text-neutral-700 dark:text-neutral-300 whitespace-nowrap hover:border-black dark:hover:border-white transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-[10px] font-bold text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white transition-colors"
                   >
                     {idx + 1}. {SIRAH_ERA_META[era].span}
                   </button>
@@ -539,7 +542,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
         )}
 
         {activeTab === 'prophets' && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
             {(
               [
                 { id: 'all', label: `All (${PROPHETS_CHRONOLOGY.length})` },
@@ -551,7 +554,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
               <button
                 key={item.id}
                 onClick={() => setProphetFilter(item.id)}
-                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap border transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                   prophetFilter === item.id
                     ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                     : 'bg-white text-black border-neutral-300 dark:bg-black dark:text-white dark:border-neutral-700'
@@ -897,7 +900,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
                 What Happened
               </span>
               <p className="text-xs leading-relaxed text-black dark:text-white">
-                {selectedSirahEvent.whatSummary}
+                <HighlightedText text={selectedSirahEvent.whatSummary} />
               </p>
             </section>
 
@@ -906,7 +909,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
                 How It Unfolded
               </span>
               <p className="text-xs leading-relaxed text-black dark:text-white">
-                {selectedSirahEvent.howNarrative}
+                <HighlightedText text={selectedSirahEvent.howNarrative} />
               </p>
             </section>
 
@@ -1067,7 +1070,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
                       </h3>
 
                       <p className="text-xs text-neutral-800 dark:text-neutral-200 leading-relaxed">
-                        {fact.detail}
+                        <HighlightedText text={fact.detail} />
                       </p>
 
                       <p className="text-[10px] text-neutral-500 dark:text-neutral-400 font-medium">
@@ -1105,9 +1108,11 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
                       </div>
 
                       <div className="space-y-1.5 text-xs leading-relaxed">
-                        <p className="text-black dark:text-white">{stage.whatHappened}</p>
+                        <p className="text-black dark:text-white">
+                          <HighlightedText text={stage.whatHappened} />
+                        </p>
                         <p className="text-neutral-700 dark:text-neutral-300 pt-1 border-t border-neutral-200 dark:border-neutral-800">
-                          {stage.howItUnfolded}
+                          <HighlightedText text={stage.howItUnfolded} />
                         </p>
                       </div>
 
@@ -1120,7 +1125,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
                               {stage.revelation.ayahRangeLabel}
                             </p>
                             <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-0.5">
-                              {stage.revelation.contextEnglish}
+                              <HighlightedText text={stage.revelation.contextEnglish} />
                             </p>
                           </div>
                           <div className="grid grid-cols-2 gap-2">
@@ -1159,7 +1164,7 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
                             <span>{stage.sahihHadith.source}</span>
                           </div>
                           <p className="text-xs leading-relaxed">
-                            “{stage.sahihHadith.textEnglish}”
+                            “<HighlightedText text={stage.sahihHadith.textEnglish} />”
                           </p>
                           <p className="text-[10px] opacity-80">
                             — Narrated by {stage.sahihHadith.narrator}
@@ -1177,7 +1182,9 @@ export const ProphetsTimelineView: React.FC<ProphetsTimelineViewProps> = ({
               <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block">
                 Key Trials &amp; Steadfastness
               </span>
-              <p className="text-xs leading-relaxed">{selectedProphet.keyTrials}</p>
+              <p className="text-xs leading-relaxed">
+                <HighlightedText text={selectedProphet.keyTrials} />
+              </p>
             </section>
 
             {renderRevelationsBlock(selectedProphet.revelations)}

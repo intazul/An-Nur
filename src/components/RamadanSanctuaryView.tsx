@@ -31,6 +31,7 @@ import {
   toggleRamadanJuz,
   toggleRamadanSadaqah,
 } from '../utils/ramadanLedger';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 type RamadanTab = 'ledger' | 'juz' | 'ashras' | 'qadr';
 
@@ -614,13 +615,14 @@ export const RamadanSanctuaryView: React.FC<RamadanSanctuaryViewProps> = ({
                     dir="rtl"
                     className="font-scheherazade text-right text-2xl font-bold leading-loose"
                   >
-                    {ashra.arabicDua}
+                    <HighlightedArabicText text={ashra.arabicDua} />
                   </p>
                   <p className="text-[11px] font-mono opacity-85 italic">
                     {ashra.transliteration}
                   </p>
                   <p className="text-xs font-medium opacity-90">
-                    “{ashra.englishMeaning}” — <span className="opacity-75">{ashra.reference}</span>
+                    “<HighlightedText text={ashra.englishMeaning} onInverted={isCurrent} />” —{' '}
+                    <span className="opacity-75">{ashra.reference}</span>
                   </p>
 
                   <div className="flex items-center gap-2 pt-1">
@@ -712,13 +714,13 @@ export const RamadanSanctuaryView: React.FC<RamadanSanctuaryViewProps> = ({
                 dir="rtl"
                 className="font-scheherazade text-right text-2xl font-bold leading-loose"
               >
-                اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي
+                <HighlightedArabicText text="اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي" />
               </p>
               <p className="text-[11px] font-mono opacity-85 italic">
                 Allahumma innaka ‘Afuwwun tuhibbul-‘afwa fa‘fu ‘anni
               </p>
               <p className="text-xs opacity-90">
-                “O Allah, You are Pardoning and love to pardon, so pardon me.”
+                “<HighlightedText text="O Allah, You are Pardoning and love to pardon, so pardon me." onInverted />”
               </p>
 
               <div className="flex items-center gap-2 pt-1">
@@ -801,7 +803,8 @@ export const RamadanSanctuaryView: React.FC<RamadanSanctuaryViewProps> = ({
 
               {oddNightMilestone && (
                 <p className="text-[11px] font-medium text-black/75 dark:text-white/75 pt-1 leading-relaxed">
-                  <strong>Night {selectedOddNight} Note:</strong> {oddNightMilestone.fact} ({oddNightMilestone.reference})
+                  <strong>Night {selectedOddNight} Note:</strong>{' '}
+                  <HighlightedText text={oddNightMilestone.fact} /> ({oddNightMilestone.reference})
                 </p>
               )}
             </div>

@@ -1,50 +1,131 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef, useCallback } from 'react';
 import { AndroidDashboard } from './components/AndroidDashboard';
-import { AndroidReadingView } from './components/AndroidReadingView';
-import { AndroidRecitationView } from './components/AndroidRecitationView';
-import { AndroidSettingsSheet } from './components/AndroidSettingsSheet';
-import { FavoriteSurahsModal } from './components/FavoriteSurahsModal';
-import { SearchModal } from './components/SearchModal';
-import { ImanTrackerModal } from './components/ImanTrackerModal';
-import { UserProfileModal } from './components/UserProfileModal';
-import { AudioBookmarkDialog } from './components/AudioBookmarkDialog';
-import { TafsirModal } from './components/TafsirModal';
-import { QiblaFinderView } from './components/QiblaFinderView';
-import { SurahListView } from './components/SurahListView';
-import { HadithLibraryView } from './components/HadithLibraryView';
-import { HadithJourneyView } from './components/HadithJourneyView';
-import { SmartTasbihView } from './components/SmartTasbihView';
-import { DailyInspirationView } from './components/DailyInspirationView';
-import { KhatmahPlannerView } from './components/KhatmahPlannerView';
-import { ImanAnalysisView } from './components/ImanAnalysisView';
-import { FavoriteSurahsView } from './components/FavoriteSurahsView';
-import { PrayerTimesModal } from './components/PrayerTimesModal';
-import { ProphetsTimelineView } from './components/ProphetsTimelineView';
 import { WelcomeSalamIntro } from './components/WelcomeSalamIntro';
-import { SacredCompanionsView, SacredHubTab } from './components/SacredCompanionsView';
-import { IslamChronicleView } from './components/IslamChronicleView';
-import { IslamicCalendarView } from './components/IslamicCalendarView';
-import { IslamicDayDetailView } from './components/IslamicDayDetailView';
-import { RamadanSanctuaryView } from './components/RamadanSanctuaryView';
-import { SunnahDayTimelineView } from './components/SunnahDayTimelineView';
-import { RevelationChronologyView } from './components/RevelationChronologyView';
-import { RevelationVerseDetailView } from './components/RevelationVerseDetailView';
-import { NotificationCenterModal } from './components/NotificationCenterModal';
-import { PropheticFavoritesView } from './components/PropheticFavoritesView';
-import { WorshipToolsSuiteView, WorshipSuiteTab } from './components/WorshipToolsSuiteView';
-import {
-  QuranMasterySuiteView,
+import type { SacredHubTab } from './components/SacredCompanionsView';
+import type { WorshipSuiteTab } from './components/WorshipToolsSuiteView';
+import type {
   QuranMasteryTab,
   PostcardSeed,
   TadabburSeed,
 } from './components/QuranMasterySuiteView';
-import { SeerahAtlasSuiteView, SeerahAtlasTab } from './components/SeerahAtlasSuiteView';
-import { LifeToolsSuiteView, LifeToolsTab } from './components/LifeToolsSuiteView';
-import { SalahEncyclopediaView } from './components/SalahEncyclopediaView';
-import {
-  ChronologicalRevelationNode,
-  getChronologicalRevelationTimeline,
-} from './data/chronologicalRevelationTimeline';
+import type { SeerahAtlasTab } from './components/SeerahAtlasSuiteView';
+import type { LifeToolsTab } from './components/LifeToolsSuiteView';
+import type { ChronologicalRevelationNode } from './data/chronologicalRevelationTimeline';
+
+const AndroidReadingView = lazy(() =>
+  import('./components/AndroidReadingView').then((m) => ({ default: m.AndroidReadingView }))
+);
+const AndroidRecitationView = lazy(() =>
+  import('./components/AndroidRecitationView').then((m) => ({ default: m.AndroidRecitationView }))
+);
+const AndroidSettingsSheet = lazy(() =>
+  import('./components/AndroidSettingsSheet').then((m) => ({ default: m.AndroidSettingsSheet }))
+);
+const FavoriteSurahsModal = lazy(() =>
+  import('./components/FavoriteSurahsModal').then((m) => ({ default: m.FavoriteSurahsModal }))
+);
+const SearchModal = lazy(() =>
+  import('./components/SearchModal').then((m) => ({ default: m.SearchModal }))
+);
+const ImanTrackerModal = lazy(() =>
+  import('./components/ImanTrackerModal').then((m) => ({ default: m.ImanTrackerModal }))
+);
+const UserProfileModal = lazy(() =>
+  import('./components/UserProfileModal').then((m) => ({ default: m.UserProfileModal }))
+);
+const AudioBookmarkDialog = lazy(() =>
+  import('./components/AudioBookmarkDialog').then((m) => ({ default: m.AudioBookmarkDialog }))
+);
+const TafsirModal = lazy(() =>
+  import('./components/TafsirModal').then((m) => ({ default: m.TafsirModal }))
+);
+const QiblaFinderView = lazy(() =>
+  import('./components/QiblaFinderView').then((m) => ({ default: m.QiblaFinderView }))
+);
+const SurahListView = lazy(() =>
+  import('./components/SurahListView').then((m) => ({ default: m.SurahListView }))
+);
+const HadithLibraryView = lazy(() =>
+  import('./components/HadithLibraryView').then((m) => ({ default: m.HadithLibraryView }))
+);
+const HadithJourneyView = lazy(() =>
+  import('./components/HadithJourneyView').then((m) => ({ default: m.HadithJourneyView }))
+);
+const SmartTasbihView = lazy(() =>
+  import('./components/SmartTasbihView').then((m) => ({ default: m.SmartTasbihView }))
+);
+const DailyInspirationView = lazy(() =>
+  import('./components/DailyInspirationView').then((m) => ({ default: m.DailyInspirationView }))
+);
+const KhatmahPlannerView = lazy(() =>
+  import('./components/KhatmahPlannerView').then((m) => ({ default: m.KhatmahPlannerView }))
+);
+const ImanAnalysisView = lazy(() =>
+  import('./components/ImanAnalysisView').then((m) => ({ default: m.ImanAnalysisView }))
+);
+const FavoriteSurahsView = lazy(() =>
+  import('./components/FavoriteSurahsView').then((m) => ({ default: m.FavoriteSurahsView }))
+);
+const PrayerTimesModal = lazy(() =>
+  import('./components/PrayerTimesModal').then((m) => ({ default: m.PrayerTimesModal }))
+);
+const ProphetsTimelineView = lazy(() =>
+  import('./components/ProphetsTimelineView').then((m) => ({ default: m.ProphetsTimelineView }))
+);
+const SacredCompanionsView = lazy(() =>
+  import('./components/SacredCompanionsView').then((m) => ({ default: m.SacredCompanionsView }))
+);
+const IslamChronicleView = lazy(() =>
+  import('./components/IslamChronicleView').then((m) => ({ default: m.IslamChronicleView }))
+);
+const IslamicCalendarView = lazy(() =>
+  import('./components/IslamicCalendarView').then((m) => ({ default: m.IslamicCalendarView }))
+);
+const IslamicDayDetailView = lazy(() =>
+  import('./components/IslamicDayDetailView').then((m) => ({ default: m.IslamicDayDetailView }))
+);
+const RamadanSanctuaryView = lazy(() =>
+  import('./components/RamadanSanctuaryView').then((m) => ({ default: m.RamadanSanctuaryView }))
+);
+const SunnahDayTimelineView = lazy(() =>
+  import('./components/SunnahDayTimelineView').then((m) => ({ default: m.SunnahDayTimelineView }))
+);
+const RevelationChronologyView = lazy(() =>
+  import('./components/RevelationChronologyView').then((m) => ({
+    default: m.RevelationChronologyView,
+  }))
+);
+const RevelationVerseDetailView = lazy(() =>
+  import('./components/RevelationVerseDetailView').then((m) => ({
+    default: m.RevelationVerseDetailView,
+  }))
+);
+const NotificationCenterModal = lazy(() =>
+  import('./components/NotificationCenterModal').then((m) => ({
+    default: m.NotificationCenterModal,
+  }))
+);
+const PropheticFavoritesView = lazy(() =>
+  import('./components/PropheticFavoritesView').then((m) => ({ default: m.PropheticFavoritesView }))
+);
+const WorshipToolsSuiteView = lazy(() =>
+  import('./components/WorshipToolsSuiteView').then((m) => ({ default: m.WorshipToolsSuiteView }))
+);
+const QuranMasterySuiteView = lazy(() =>
+  import('./components/QuranMasterySuiteView').then((m) => ({ default: m.QuranMasterySuiteView }))
+);
+const SeerahAtlasSuiteView = lazy(() =>
+  import('./components/SeerahAtlasSuiteView').then((m) => ({ default: m.SeerahAtlasSuiteView }))
+);
+const LifeToolsSuiteView = lazy(() =>
+  import('./components/LifeToolsSuiteView').then((m) => ({ default: m.LifeToolsSuiteView }))
+);
+const SalahEncyclopediaView = lazy(() =>
+  import('./components/SalahEncyclopediaView').then((m) => ({ default: m.SalahEncyclopediaView }))
+);
+const QuranMemorizationView = lazy(() =>
+  import('./components/QuranMemorizationView').then((m) => ({ default: m.QuranMemorizationView }))
+);
 import { ALL_SURAHS } from './data/surahList';
 import {
   AudioBookmark,
@@ -57,11 +138,9 @@ import {
   UserProfileData,
 } from './types/quran';
 import {
-  cacheSurahArabicAndUrduAudio,
   calculateStreak,
   deleteAudioBookmark,
   deleteOfflineSurah,
-  ensureBackgroundRecitationSync,
   getCachedAudioUrl,
   getDownloadedSurahsList,
   getLocalOnlyCachedAudioUrl,
@@ -84,12 +163,9 @@ import {
   saveUserProfile,
   subscribeRecitationAudioProgress,
   subscribeUrduAudioProgress,
-  syncAllSurahsMetadataWithIdb,
   UrduAudioSyncProgress,
   warmAudioCacheIndex,
 } from './utils/offlineStorage';
-import { ensureAllQuranTextsOffline } from './utils/offlineQuranStore';
-import { ensureAllTafsirsOffline } from './utils/offlineTafsirStore';
 import { fetchSurahDetail } from './utils/quranApi';
 import { getDailyPrayerTimes, isPrayerTickLocked, PrayerStatus } from './utils/prayerTimes';
 import { getAyahAudioUrlForLanguage } from './data/reciters';
@@ -131,7 +207,8 @@ type ActiveView =
   | 'quran_mastery'
   | 'seerah_atlas'
   | 'life_tools'
-  | 'salah_encyclopedia';
+  | 'salah_encyclopedia'
+  | 'memorization';
 
 export default function App() {
   // Active Screen
@@ -160,9 +237,14 @@ export default function App() {
   const [seerahAtlasTab, setSeerahAtlasTab] = useState<SeerahAtlasTab>('sahabah');
   const [lifeToolsTab, setLifeToolsTab] = useState<LifeToolsTab>('heart_rescue');
   const [sacredHubTab, setSacredHubTab] = useState<SacredHubTab>('hub');
-  const [salahReturnView, setSalahReturnView] = useState<'sacred_hub' | 'worship_suite'>(
-    'sacred_hub'
-  );
+  const [salahReturnView, setSalahReturnView] = useState<
+    'dashboard' | 'sacred_hub' | 'worship_suite'
+  >('sacred_hub');
+  const [memorizationSeed, setMemorizationSeed] = useState<{
+    surahNumber?: number;
+    ayahNumber?: number;
+    returnView: 'dashboard' | 'reading';
+  }>({ returnView: 'dashboard' });
   const [postcardSeed, setPostcardSeed] = useState<PostcardSeed | null>(null);
   const [tadabburSeed, setTadabburSeed] = useState<TadabburSeed | null>(null);
   const [selectedRevelationNode, setSelectedRevelationNode] =
@@ -272,8 +354,10 @@ export default function App() {
     timestampSeconds: number;
   } | null>(null);
 
-  // Sync dark class to <html> element
+  // Sync dark class & paper theme surface to <html> element
   useEffect(() => {
+    const chosenPaper = profile.paperTheme || (darkMode ? 'obsidian' : 'light');
+    document.documentElement.setAttribute('data-paper-theme', chosenPaper);
     if (darkMode) {
       document.documentElement.classList.add('dark');
       localStorage.setItem('annur_theme', 'dark');
@@ -281,7 +365,12 @@ export default function App() {
       document.documentElement.classList.remove('dark');
       localStorage.setItem('annur_theme', 'light');
     }
-  }, [darkMode]);
+  }, [darkMode, profile.paperTheme]);
+
+  // Sync selected Arabic script style (Amiri, Scheherazade, or Indo-Pak) globally
+  useEffect(() => {
+    document.documentElement.setAttribute('data-arabic-font', profile.calligraphyFont || 'amiri');
+  }, [profile.calligraphyFont]);
 
   // Update prayer times every minute
   useEffect(() => {
@@ -393,64 +482,28 @@ export default function App() {
       })
       .catch(() => {});
 
-    // Silently hydrate all 114 Surahs (Arabic + English + Urdu + Assamese) into IndexedDB
-    // and background-cache both Arabic Qari MP3s + Shamshad Ali Khan Urdu MP3s across all 114 Surahs
-    // so all sequential Arabic + Urdu recitations work completely offline.
-    const syncTimer = window.setTimeout(() => {
-      ensureAllQuranTextsOffline()
-        .then(() => syncAllSurahsMetadataWithIdb())
-        .then((list) => {
-          if (list && list.length > 0) {
-            setDownloadedSurahs(list);
-          }
-          return ensureAllTafsirsOffline(['ur', 'en', 'as']);
-        })
-        .catch(() => {})
-        .finally(() => {
-          ensureBackgroundRecitationSync(
-            [currentSurahNumber, ...(profile.favoriteSurahs || [])],
-            profile.preferredReciter,
-            profile.preferredUrduReciter || 'shamshad'
-          ).catch(() => {});
-        });
-    }, 600);
-
+    // On-demand offline caching: Surahs & Tafsirs are already bundled locally in /data
+    // and load into IndexedDB as opened; MP3 audio packs download when you play a verse
+    // or tap "Save offline" (preventing aggressive startup requests / 429 rate limits).
     return () => {
-      window.clearTimeout(syncTimer);
       unsubUrdu();
       unsubRecitation();
       offlineSpeech.stop();
     };
   }, []);
 
-  // Automatically resume background Arabic + Urdu MP3 caching when online or switching Qari/Surah
+  // Refresh local cache progress snapshots when reciter or connectivity changes (no network blast)
   useEffect(() => {
-    if (!isOnline) return;
-    if (currentSurah) {
-      cacheSurahArabicAndUrduAudio(
-        currentSurah.number,
-        currentSurah.ayahs.length,
-        profile.preferredReciter,
-        profile.preferredUrduReciter || 'shamshad'
-      )
-        .then(() =>
-          Promise.all([
-            getUrduAudioCacheProgress(),
-            getRecitationAudioCacheProgress(profile.preferredReciter),
-          ])
-        )
-        .then(([urduSnap, recSnap]) => {
-          setUrduAudioSyncProgress(urduSnap);
-          setRecitationSyncProgress(recSnap);
-        })
-        .catch(() => {});
-    }
-    ensureBackgroundRecitationSync(
-      [currentSurahNumber, ...(profile.favoriteSurahs || [])],
-      profile.preferredReciter,
-      profile.preferredUrduReciter || 'shamshad'
-    ).catch(() => {});
-  }, [isOnline, currentSurah?.number, profile.preferredReciter, profile.recitationLanguageMode]);
+    Promise.all([
+      getUrduAudioCacheProgress(),
+      getRecitationAudioCacheProgress(profile.preferredReciter),
+    ])
+      .then(([urduSnap, recSnap]) => {
+        setUrduAudioSyncProgress(urduSnap);
+        setRecitationSyncProgress(recSnap);
+      })
+      .catch(() => {});
+  }, [isOnline, currentSurah?.number, profile.preferredReciter]);
 
   // Sync clarity EQ preference
   useEffect(() => {
@@ -1129,9 +1182,9 @@ export default function App() {
   const isFavorite = (profile.favoriteSurahs || []).includes(currentSurahNumber);
 
   return (
-    <div className="h-screen sm:min-h-screen bg-neutral-100 dark:bg-black flex flex-col items-center justify-start sm:p-4 transition-colors overflow-hidden">
-      {/* Android Device Portrait Frame */}
-      <div className="w-full max-w-md h-full sm:min-h-[92vh] sm:max-h-[96vh] sm:rounded-3xl bg-white text-black dark:bg-black dark:text-white flex flex-col overflow-hidden shadow-lg relative sm:border border-neutral-200 dark:border-neutral-800 safe-top-zone safe-bottom-zone">
+    <div className="h-[100dvh] w-full paper-canvas flex flex-col items-stretch justify-start transition-colors overflow-hidden">
+      {/* Seamless Full-Viewport Container */}
+      <div className="w-full flex-1 min-h-0 paper-canvas text-[var(--paper-ink)] flex flex-col overflow-hidden relative safe-top-zone safe-bottom-zone">
         {/* Offline Mode Status Banner (visible when disconnected from network) */}
         {!isOnline && (
           <div className="w-full bg-black text-white dark:bg-white dark:text-black px-4 py-1.5 text-[11px] font-semibold flex items-center justify-between border-b border-black/15 dark:border-white/15 shrink-0 select-none z-50">
@@ -1379,9 +1432,29 @@ export default function App() {
             onOpenRevelationTimeline={() => setActiveView('revelation_timeline')}
             onOpenNotifications={() => setIsNotificationCenterOpen(true)}
             onOpenPropheticFavorites={() => setActiveView('prophetic_favorites')}
+            onOpenSalahEncyclopedia={() => {
+              setSalahReturnView('dashboard');
+              setActiveView('salah_encyclopedia');
+            }}
+            onOpenMemorization={() => {
+              if (audioRef.current) {
+                audioRef.current.pause();
+              }
+              offlineSpeech.stop();
+              setIsPlayingAudio(false);
+              setMemorizationSeed({ returnView: 'dashboard' });
+              setActiveView('memorization');
+            }}
           />
         )}
 
+        <Suspense
+          fallback={
+            <div className="min-h-screen flex items-center justify-center bg-[#FAFAFA] dark:bg-[#0D0D0F] text-sm font-medium text-black/60 dark:text-white/60">
+              Loading...
+            </div>
+          }
+        >
         {/* 2. Complete List of 114 Surahs (Opens before reading, tapping a Surah launches full screen) */}
         {activeView === 'surah_list' && (
           <SurahListView
@@ -1513,6 +1586,15 @@ export default function App() {
               setQuranMasteryTab('makharij');
               setSuiteReturnView('reading');
               setActiveView('quran_mastery');
+            }}
+            onOpenMemorization={(sNum, aNum) => {
+              if (audioRef.current) {
+                audioRef.current.pause();
+              }
+              offlineSpeech.stop();
+              setIsPlayingAudio(false);
+              setMemorizationSeed({ surahNumber: sNum, ayahNumber: aNum, returnView: 'reading' });
+              setActiveView('memorization');
             }}
           />
         )}
@@ -1957,7 +2039,6 @@ export default function App() {
         {activeView === 'revelation_detail' && selectedRevelationNode && (
           <RevelationVerseDetailView
             node={selectedRevelationNode}
-            allNodes={getChronologicalRevelationTimeline()}
             profile={profile}
             onBackToTimeline={() => setActiveView('revelation_timeline')}
             onSelectNode={(node) => setSelectedRevelationNode(node)}
@@ -2106,8 +2187,29 @@ export default function App() {
             }}
           />
         )}
+
+        {/* 25. Surah-by-Surah Qur'an Memorization (Hifz) Studio */}
+        {activeView === 'memorization' && (
+          <QuranMemorizationView
+            key={`hifz_${memorizationSeed.surahNumber || 'last'}_${memorizationSeed.ayahNumber || 1}`}
+            profile={profile}
+            initialSurahNumber={memorizationSeed.surahNumber}
+            initialAyahNumber={memorizationSeed.ayahNumber}
+            onBack={() => setActiveView(memorizationSeed.returnView || 'dashboard')}
+            onOpenSurahInReader={(surahNum, ayahNum) => {
+              setInitialHifzMaskOverride(false);
+              setCurrentSurahNumber(surahNum);
+              setTargetAyahOverride(ayahNum);
+              setActiveAyahNumber(ayahNum);
+              setStartInFullScreen(true);
+              setActiveView('reading');
+            }}
+          />
+        )}
+        </Suspense>
       </div>
 
+      <Suspense fallback={null}>
       {/* Fallback Settings Sheet if triggered via legacy modal state */}
       {isSettingsOpen && activeView !== 'settings' && (
         <AndroidSettingsSheet
@@ -2131,71 +2233,79 @@ export default function App() {
       )}
 
       {/* Favorite Surahs Modal */}
-      <FavoriteSurahsModal
-        isOpen={isFavoritesModalOpen}
-        onClose={() => setIsFavoritesModalOpen(false)}
-        favoriteSurahs={profile.favoriteSurahs || []}
-        onToggleFavorite={handleToggleFavoriteSurah}
-        onSelectSurah={(sNum) => {
-          setCurrentSurahNumber(sNum);
-          setActiveAyahNumber(1);
-          setActiveView('reading');
-        }}
-      />
+      {isFavoritesModalOpen && (
+        <FavoriteSurahsModal
+          isOpen={true}
+          onClose={() => setIsFavoritesModalOpen(false)}
+          favoriteSurahs={profile.favoriteSurahs || []}
+          onToggleFavorite={handleToggleFavoriteSurah}
+          onSelectSurah={(sNum) => {
+            setCurrentSurahNumber(sNum);
+            setActiveAyahNumber(1);
+            setActiveView('reading');
+          }}
+        />
+      )}
 
       {/* Search Modal */}
-      <SearchModal
-        isOpen={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onSelectResult={(surahNum, ayahNum) => {
-          setCurrentSurahNumber(surahNum);
-          if (ayahNum) setActiveAyahNumber(ayahNum);
-          setActiveView('reading');
-        }}
-        onSelectHadithChapter={(chapterId) => {
-          setSelectedHadithTopicId(chapterId);
-          setActiveView('hadith_journey');
-        }}
-      />
+      {isSearchOpen && (
+        <SearchModal
+          isOpen={true}
+          onClose={() => setIsSearchOpen(false)}
+          onSelectResult={(surahNum, ayahNum) => {
+            setCurrentSurahNumber(surahNum);
+            if (ayahNum) setActiveAyahNumber(ayahNum);
+            setActiveView('reading');
+          }}
+          onSelectHadithChapter={(chapterId) => {
+            setSelectedHadithTopicId(chapterId);
+            setActiveView('hadith_journey');
+          }}
+        />
+      )}
 
       {/* Iman Tracker & Tasbih Modal */}
-      <ImanTrackerModal
-        isOpen={isImanTrackerOpen}
-        onClose={() => setIsImanTrackerOpen(false)}
-        imanRecord={imanRecord}
-        profile={profile}
-        prayerStatus={prayerStatus}
-        onUpdateImanRecord={handleUpdateImanRecord}
-        streak={streakInfo.currentStreak}
-      />
+      {isImanTrackerOpen && (
+        <ImanTrackerModal
+          isOpen={true}
+          onClose={() => setIsImanTrackerOpen(false)}
+          imanRecord={imanRecord}
+          profile={profile}
+          prayerStatus={prayerStatus}
+          onUpdateImanRecord={handleUpdateImanRecord}
+          streak={streakInfo.currentStreak}
+        />
+      )}
 
       {/* User Profile, Goals & Audio Bookmarks Modal */}
-      <UserProfileModal
-        isOpen={isProfileOpen}
-        onClose={() => setIsProfileOpen(false)}
-        profile={profile}
-        onUpdateProfile={handleUpdateProfile}
-        streak={streakInfo.currentStreak}
-        bestStreak={streakInfo.bestStreak}
-        bookmarks={bookmarks}
-        onPlayBookmark={handlePlayBookmark}
-        onDeleteBookmark={handleDeleteBookmark}
-        downloadedSurahs={downloadedSurahs}
-        onDeleteDownloadedSurah={handleDeleteDownloadedSurah}
-        onRefreshDownloadedSurahs={() => setDownloadedSurahs(getDownloadedSurahsList())}
-        urduAudioSyncProgress={urduAudioSyncProgress}
-        onUrduAudioSyncUpdate={setUrduAudioSyncProgress}
-        recitationSyncProgress={recitationSyncProgress}
-        onRecitationSyncUpdate={setRecitationSyncProgress}
-        initialTab={profileInitialTab}
-        prayerStatus={prayerStatus}
-        onOpenNotificationCenter={() => setIsNotificationCenterOpen(true)}
-      />
+      {isProfileOpen && (
+        <UserProfileModal
+          isOpen={true}
+          onClose={() => setIsProfileOpen(false)}
+          profile={profile}
+          onUpdateProfile={handleUpdateProfile}
+          streak={streakInfo.currentStreak}
+          bestStreak={streakInfo.bestStreak}
+          bookmarks={bookmarks}
+          onPlayBookmark={handlePlayBookmark}
+          onDeleteBookmark={handleDeleteBookmark}
+          downloadedSurahs={downloadedSurahs}
+          onDeleteDownloadedSurah={handleDeleteDownloadedSurah}
+          onRefreshDownloadedSurahs={() => setDownloadedSurahs(getDownloadedSurahsList())}
+          urduAudioSyncProgress={urduAudioSyncProgress}
+          onUrduAudioSyncUpdate={setUrduAudioSyncProgress}
+          recitationSyncProgress={recitationSyncProgress}
+          onRecitationSyncUpdate={setRecitationSyncProgress}
+          initialTab={profileInitialTab}
+          prayerStatus={prayerStatus}
+          onOpenNotificationCenter={() => setIsNotificationCenterOpen(true)}
+        />
+      )}
 
       {/* Audio Bookmark Dialog */}
-      {pendingBookmark && currentSurah && (
+      {isBookmarkDialogOpen && pendingBookmark && currentSurah && (
         <AudioBookmarkDialog
-          isOpen={isBookmarkDialogOpen}
+          isOpen={true}
           onClose={() => {
             setIsBookmarkDialogOpen(false);
             setPendingBookmark(null);
@@ -2210,45 +2320,60 @@ export default function App() {
       )}
 
       {/* Tafsir & Hadith Deep Modal */}
-      <TafsirModal
-        isOpen={isTafsirOpen}
-        onClose={() => {
-          setIsTafsirOpen(false);
-          setSelectedTafsirAyah(null);
-        }}
-        ayah={selectedTafsirAyah}
-        surah={currentSurah}
-        profile={profile}
-        onPlayAyah={(num) => handlePlayAyahInReciter(num)}
-        onBookmarkAyah={(num) => handleInitiateBookmark(num, 0)}
-      />
+      {isTafsirOpen && (
+        <TafsirModal
+          isOpen={true}
+          onClose={() => {
+            setIsTafsirOpen(false);
+            setSelectedTafsirAyah(null);
+          }}
+          ayah={selectedTafsirAyah}
+          surah={currentSurah}
+          profile={profile}
+          onPlayAyah={(num) => handlePlayAyahInReciter(num)}
+          onBookmarkAyah={(num) => handleInitiateBookmark(num, 0)}
+          onNavigateToAyah={(surahNum, ayahNum) => {
+            setInitialHifzMaskOverride(false);
+            setCurrentSurahNumber(surahNum);
+            setTargetAyahOverride(ayahNum);
+            setActiveAyahNumber(ayahNum);
+            setStartInFullScreen(true);
+            setActiveView('reading');
+          }}
+        />
+      )}
 
       {/* 1. Smart Prayer Times & Live Adhan Schedule Modal */}
-      <PrayerTimesModal
-        isOpen={isPrayerTimesOpen}
-        onClose={() => setIsPrayerTimesOpen(false)}
-        prayerStatus={prayerStatus}
-        onUpdatePrayerStatus={(st) => setPrayerStatus(st)}
-        onTogglePrayer={handleTogglePrayer}
-        prayersRecord={imanRecord.prayers}
-        onOpenQibla={() => setActiveView('qibla')}
-        onOpenNotifications={() => setIsNotificationCenterOpen(true)}
-        onOpenWorshipSuite={(tab) => {
-          setWorshipSuiteTab(tab);
-          setSuiteReturnView('dashboard');
-          setActiveView('worship_suite');
-        }}
-      />
+      {isPrayerTimesOpen && (
+        <PrayerTimesModal
+          isOpen={true}
+          onClose={() => setIsPrayerTimesOpen(false)}
+          prayerStatus={prayerStatus}
+          onUpdatePrayerStatus={(st) => setPrayerStatus(st)}
+          onTogglePrayer={handleTogglePrayer}
+          prayersRecord={imanRecord.prayers}
+          onOpenQibla={() => setActiveView('qibla')}
+          onOpenNotifications={() => setIsNotificationCenterOpen(true)}
+          onOpenWorshipSuite={(tab) => {
+            setWorshipSuiteTab(tab);
+            setSuiteReturnView('dashboard');
+            setActiveView('worship_suite');
+          }}
+        />
+      )}
 
       {/* 2. Push Notifications & Reminders Center Modal */}
-      <NotificationCenterModal
-        isOpen={isNotificationCenterOpen}
-        onClose={() => setIsNotificationCenterOpen(false)}
-        profile={profile}
-        prayerStatus={prayerStatus}
-        onUpdateProfile={handleUpdateProfile}
-        onOpenPrayerSettings={() => setIsPrayerTimesOpen(true)}
-      />
+      {isNotificationCenterOpen && (
+        <NotificationCenterModal
+          isOpen={true}
+          onClose={() => setIsNotificationCenterOpen(false)}
+          profile={profile}
+          prayerStatus={prayerStatus}
+          onUpdateProfile={handleUpdateProfile}
+          onOpenPrayerSettings={() => setIsPrayerTimesOpen(true)}
+        />
+      )}
+      </Suspense>
     </div>
   );
 }

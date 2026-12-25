@@ -38,6 +38,7 @@ import {
 import { HadithReferenceModal } from './HadithReferenceModal';
 import { SahihHadithItem } from '../types/hadith';
 import { playGentleChime } from '../utils/notifications';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 interface HadithJourneyViewProps {
   onBackToDashboard: () => void;
@@ -372,14 +373,14 @@ export const HadithJourneyView: React.FC<HadithJourneyViewProps> = ({
               )}
             </div>
 
-            {/* Horizontal Topic Pills */}
-            <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none snap-x">
+            {/* Wrapping Topic Pills */}
+            <div className="flex flex-wrap gap-1.5 pb-0.5">
               <button
                 onClick={() => {
                   setViewMode('topics_overview');
                   setSearchQuery('');
                 }}
-                className={`snap-start shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all ${
                   viewMode === 'topics_overview'
                     ? 'bg-black text-white dark:bg-white dark:text-black'
                     : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800'
@@ -394,7 +395,7 @@ export const HadithJourneyView: React.FC<HadithJourneyViewProps> = ({
                   <button
                     key={t.id}
                     onClick={() => handleOpenTopic(t.id)}
-                    className={`snap-start shrink-0 px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all ${
+                    className={`px-3 py-1.5 rounded-xl text-[11px] font-bold transition-all ${
                       isSelected
                         ? 'bg-black text-white dark:bg-white dark:text-black'
                         : 'bg-white dark:bg-neutral-900 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-800'
@@ -894,14 +895,14 @@ export const HadithJourneyView: React.FC<HadithJourneyViewProps> = ({
                     {/* Full Authentic Arabic Text */}
                     <div className="text-right select-text" dir="rtl">
                       <p className="font-quran text-base sm:text-lg text-neutral-950 dark:text-neutral-50 leading-[2.3] font-bold">
-                        {currentLesson.textArabic}
+                        <HighlightedArabicText text={currentLesson.textArabic} />
                       </p>
                     </div>
 
                     {/* Clear English Text */}
                     <div className="pt-2.5 border-t border-neutral-200 dark:border-neutral-800 select-text">
                       <p className="font-book-serif text-[14px] sm:text-[15px] leading-[1.75] text-neutral-900 dark:text-neutral-100">
-                        “{currentLesson.textEnglish}”
+                        “<HighlightedText text={currentLesson.textEnglish} />”
                       </p>
                     </div>
 
@@ -921,7 +922,7 @@ export const HadithJourneyView: React.FC<HadithJourneyViewProps> = ({
                           Apply Today
                         </span>
                         <p className="text-neutral-800 dark:text-neutral-200 font-medium leading-relaxed">
-                          {currentLesson.keyLesson}
+                          <HighlightedText text={currentLesson.keyLesson} />
                         </p>
                       </div>
                     </div>

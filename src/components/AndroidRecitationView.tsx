@@ -24,6 +24,7 @@ import { ALL_SURAHS } from '../data/surahList';
 import { ARABIC_RECITERS, ENGLISH_RECITERS, URDU_RECITERS } from '../data/reciters';
 import { transliterateUrduToRoman } from '../utils/urduTransliteration';
 import { RecitationAudioSyncProgress, UrduAudioSyncProgress } from '../utils/offlineStorage';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 import {
   Ayah,
   RecitationLanguageMode,
@@ -206,7 +207,11 @@ export const AndroidRecitationView: React.FC<AndroidRecitationViewProps> = ({
   const getLyricTextClass = (isActive: boolean): string => {
     if (lyricsLang === 'arabic') {
       return `${
-        profile.calligraphyFont === 'scheherazade' ? 'font-scheherazade' : 'font-quran'
+        profile.calligraphyFont === 'indopak'
+          ? 'font-indopak'
+          : profile.calligraphyFont === 'scheherazade'
+          ? 'font-scheherazade'
+          : 'font-quran'
       } text-right leading-[2.15] ${isActive ? 'text-2xl sm:text-[26px]' : 'text-lg sm:text-xl'}`;
     }
     if (lyricsLang === 'urdu') {
@@ -758,12 +763,16 @@ export const AndroidRecitationView: React.FC<AndroidRecitationViewProps> = ({
                   <div
                     dir="rtl"
                     className={`${
-                      profile.calligraphyFont === 'scheherazade' ? 'font-scheherazade' : 'font-quran'
+                      profile.calligraphyFont === 'indopak'
+                        ? 'font-indopak'
+                        : profile.calligraphyFont === 'scheherazade'
+                        ? 'font-scheherazade'
+                        : 'font-quran'
                     } text-right leading-[2.05] text-lg sm:text-xl mb-1.5 transition-opacity ${
                       isActive && currentAudioPhase === 'arabic' ? 'opacity-100' : 'opacity-65'
                     }`}
                   >
-                    {ayah.textArabic}
+                    <HighlightedArabicText text={ayah.textArabic} />
                   </div>
                 )}
 
@@ -776,7 +785,13 @@ export const AndroidRecitationView: React.FC<AndroidRecitationViewProps> = ({
                       : 'opacity-100'
                   }`}
                 >
-                  <span>{getLyricText(ayah)}</span>
+                  <span>
+                    {lyricsLang === 'arabic' ? (
+                      <HighlightedArabicText text={getLyricText(ayah)} />
+                    ) : (
+                      <HighlightedText text={getLyricText(ayah)} />
+                    )}
+                  </span>
                   <span
                     className={`inline-block font-mono text-[11px] font-bold opacity-55 ${
                       isRtl ? 'mr-2' : 'ml-2'
@@ -797,7 +812,7 @@ export const AndroidRecitationView: React.FC<AndroidRecitationViewProps> = ({
                         : 'opacity-75'
                     }`}
                   >
-                    {transliterateUrduToRoman(ayah.textUrdu)}
+                    <HighlightedText text={transliterateUrduToRoman(ayah.textUrdu)} />
                   </div>
                 )}
               </button>

@@ -131,6 +131,10 @@ export async function fetchHadithByNumber(
     return memoryCache.get(cacheKey)!;
   }
 
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return null;
+  }
+
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 6000);
@@ -210,6 +214,9 @@ export async function fetchSectionHadiths(
   sectionId: number,
   maxItems = 15
 ): Promise<SahihHadithItem[]> {
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    return [];
+  }
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 8000);

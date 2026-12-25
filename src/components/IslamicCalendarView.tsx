@@ -181,7 +181,7 @@ export const IslamicCalendarView: React.FC<IslamicCalendarViewProps> = ({
       {/* Scrollable Body */}
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         {/* 2. Quick Jump Strip to Special Months */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
           {[
             { m: 9, d: 27, label: 'Ramadan (09)' },
             { m: 12, d: 9, label: 'Dhu al-Hijjah (12)' },
@@ -196,7 +196,7 @@ export const IslamicCalendarView: React.FC<IslamicCalendarViewProps> = ({
               <button
                 key={item.m}
                 onClick={() => handleJumpToMonth(item.m, item.d)}
-                className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-[1.5px] whitespace-nowrap transition-all active:scale-95 ${
+                className={`px-3 py-1.5 rounded-full text-[11px] font-semibold border-[1.5px] transition-all active:scale-95 ${
                   active
                     ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                     : 'bg-white text-black border-black/35 dark:bg-black dark:text-white dark:border-white/35 hover:border-black dark:hover:border-white'

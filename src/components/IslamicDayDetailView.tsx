@@ -10,6 +10,7 @@ import {
   ScrollText,
 } from 'lucide-react';
 import { getHijriMonthGrid } from '../utils/hijriCalendar';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 interface IslamicDayDetailViewProps {
   hijriYear: number;
@@ -215,7 +216,7 @@ export const IslamicDayDetailView: React.FC<IslamicDayDetailViewProps> = ({
                 {ev.title}
               </h3>
               <p className="text-[12.5px] font-medium leading-relaxed text-black/80 dark:text-white/80">
-                {ev.summary}
+                <HighlightedText text={ev.summary} />
               </p>
             </div>
 
@@ -235,7 +236,9 @@ export const IslamicDayDetailView: React.FC<IslamicDayDetailViewProps> = ({
                       <span className="text-[11px] font-bold tabular-nums text-black/50 dark:text-white/50 mt-0.5 shrink-0">
                         {String(pIdx + 1).padStart(2, '0')}.
                       </span>
-                      <p className="select-text">{para}</p>
+                      <p className="select-text">
+                        <HighlightedText text={para} />
+                      </p>
                     </div>
                   ))}
                 </div>
@@ -273,17 +276,17 @@ export const IslamicDayDetailView: React.FC<IslamicDayDetailViewProps> = ({
                           dir="rtl"
                           className="font-scheherazade text-right text-xl sm:text-2xl font-bold leading-loose text-black dark:text-white select-text"
                         >
-                          {v.arabic}
+                          <HighlightedArabicText text={v.arabic} />
                         </p>
                       )}
 
                       <p className="text-[12.5px] font-medium leading-relaxed text-black/90 dark:text-white/90 select-text">
-                        “{v.english}”
+                        “<HighlightedText text={v.english} />”
                       </p>
 
                       {v.revelationContext && (
                         <p className="text-[11px] font-medium leading-relaxed text-black/65 dark:text-white/70 pt-1 border-t border-black/10 dark:border-white/10">
-                          {v.revelationContext}
+                          <HighlightedText text={v.revelationContext} />
                         </p>
                       )}
                     </div>
@@ -314,7 +317,7 @@ export const IslamicDayDetailView: React.FC<IslamicDayDetailViewProps> = ({
                         </p>
                       </div>
                       <p className="text-[12.5px] font-medium italic leading-relaxed text-black/90 dark:text-white/90 select-text">
-                        {act.hadithText}
+                        <HighlightedText text={act.hadithText} />
                       </p>
                     </div>
                   ))}

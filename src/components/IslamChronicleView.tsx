@@ -19,6 +19,7 @@ import {
 } from '../data/islamCurriculumData';
 import { fetchSurahDetail } from '../utils/quranApi';
 import { transliterateUrduToRoman } from '../utils/urduTransliteration';
+import { HighlightedText } from './HighlightedText';
 
 interface IslamChronicleViewProps {
   profile: UserProfileData;
@@ -120,7 +121,7 @@ const OfflineQuranEvidenceCard: React.FC<{
           </p>
           {ayah.textEnglish && (
             <p className="text-xs font-medium leading-relaxed text-neutral-800 dark:text-neutral-200">
-              “{ayah.textEnglish}”
+              “<HighlightedText text={ayah.textEnglish} />”
             </p>
           )}
           {romanUrdu && (
@@ -417,7 +418,7 @@ export const IslamChronicleView: React.FC<IslamChronicleViewProps> = ({
                     <div className="text-[13px] leading-relaxed text-black dark:text-white">
                       <span className="font-bold">{fact.lead} </span>
                       <span className="font-medium text-neutral-800 dark:text-neutral-200">
-                        {fact.detail}
+                        <HighlightedText text={fact.detail} />
                       </span>
                     </div>
                     {fact.ref && (
@@ -469,7 +470,7 @@ export const IslamChronicleView: React.FC<IslamChronicleViewProps> = ({
                     {h.factSummary}
                   </div>
                   <p className="text-[13px] font-medium leading-relaxed text-neutral-800 dark:text-neutral-200">
-                    {h.text}
+                    <HighlightedText text={h.text} />
                   </p>
                 </div>
               ))}
@@ -486,7 +487,7 @@ export const IslamChronicleView: React.FC<IslamChronicleViewProps> = ({
                 {activeChapter.verifiedTakeaways.map((tk, i) => (
                   <div key={i} className="flex items-start gap-2.5 text-[13px] font-medium leading-relaxed text-neutral-800 dark:text-neutral-200">
                     <CheckCircle2 className="w-4 h-4 text-black dark:text-white shrink-0 mt-0.5" />
-                    <span>{tk}</span>
+                    <span><HighlightedText text={tk} /></span>
                   </div>
                 ))}
               </div>

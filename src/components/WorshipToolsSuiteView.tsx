@@ -25,6 +25,7 @@ import {
   saveRawatibToday,
 } from '../utils/sanctuaryStorage';
 import { playGentleChime } from '../utils/notifications';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 export type WorshipSuiteTab = 'guide' | 'rawatib_qaza' | 'bedside_clock';
 
@@ -366,12 +367,12 @@ export const WorshipToolsSuiteView: React.FC<WorshipToolsSuiteViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
                 {(['Hanafi', 'Shafii', 'Maliki', 'Hanbali', 'Jafari'] as PrayerSchool[]).map((s) => (
                   <button
                     key={s}
                     onClick={() => setSelectedSchool(s)}
-                    className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                    className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-bold transition-all ${
                       selectedSchool === s
                         ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                         : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -388,14 +389,29 @@ export const WorshipToolsSuiteView: React.FC<WorshipToolsSuiteViewProps> = ({
                 {SALAH_STEPS.map((step) => (
                   <article
                     key={step.stepNumber}
-                    className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 space-y-2.5 card-elevated"
+                    className={`p-4 rounded-2xl space-y-2.5 card-elevated ${
+                      step.isCompulsory
+                        ? 'border-[1.5px] border-[#C9A227] bg-gradient-to-b from-[#FFFDF5] to-[#FAF3DB] dark:from-[#1A1405] dark:to-[#100C03]'
+                        : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950'
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="p-2 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 shrink-0">
+                        <div
+                          className={`p-2 rounded-xl border shrink-0 ${
+                            step.isCompulsory
+                              ? 'bg-white/90 dark:bg-black/50 border-[#C9A227]/50'
+                              : 'bg-neutral-100 dark:bg-neutral-900 border-neutral-200 dark:border-neutral-800'
+                          }`}
+                        >
                           <SalahPostureGlyph posture={step.postureKey} />
                         </div>
                         <div className="min-w-0">
+                          {step.isCompulsory && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#8F680C] dark:text-[#FFE074] block">
+                              Compulsory Pillar (Fard)
+                            </span>
+                          )}
                           <h2 className="text-sm font-bold leading-snug">{step.title}</h2>
                           <p className="text-[11px] text-neutral-500 mt-0.5">{step.transliteration}</p>
                         </div>
@@ -413,11 +429,11 @@ export const WorshipToolsSuiteView: React.FC<WorshipToolsSuiteViewProps> = ({
                       dir="rtl"
                       className="font-quran text-xl text-black dark:text-white [letter-spacing:0] leading-relaxed text-right"
                     >
-                      {step.arabicText}
+                      <HighlightedArabicText text={step.arabicText} />
                     </p>
 
-                    <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                      {step.englishMeaning}
+                    <p className="text-xs text-neutral-800 dark:text-neutral-200 leading-relaxed">
+                      <HighlightedText text={step.englishMeaning} />
                     </p>
 
                     <div className="p-2.5 rounded-xl bg-[#FFF9E6] dark:bg-[#1E1807] border border-[#D4AF37]/40 text-[11.5px]">
@@ -425,7 +441,7 @@ export const WorshipToolsSuiteView: React.FC<WorshipToolsSuiteViewProps> = ({
                         {PRAYER_SCHOOL_META[selectedSchool].name} Note:
                       </strong>{' '}
                       <span className="text-black dark:text-white">
-                        {step.schoolNotes[selectedSchool]}
+                        <HighlightedText text={step.schoolNotes[selectedSchool]} />
                       </span>
                     </div>
                   </article>
@@ -436,11 +452,23 @@ export const WorshipToolsSuiteView: React.FC<WorshipToolsSuiteViewProps> = ({
                 {WUDU_STEPS.map((step) => (
                   <article
                     key={step.stepNumber}
-                    className="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 space-y-2 card-elevated"
+                    className={`p-4 rounded-2xl space-y-2 card-elevated ${
+                      step.isCompulsory
+                        ? 'border-[1.5px] border-[#C9A227] bg-gradient-to-b from-[#FFFDF5] to-[#FAF3DB] dark:from-[#1A1405] dark:to-[#100C03]'
+                        : 'border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950'
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10.5px] font-bold uppercase tracking-wider text-[#9A7214] dark:text-[#E5C158]">
-                        Step {step.stepNumber} of 7
+                      <span
+                        className={`text-[10.5px] font-bold uppercase tracking-wider ${
+                          step.isCompulsory
+                            ? 'text-[#8F680C] dark:text-[#FFE074]'
+                            : 'text-neutral-600 dark:text-neutral-400'
+                        }`}
+                      >
+                        {step.isCompulsory
+                          ? `Step ${step.stepNumber} · Compulsory (Fard)`
+                          : `Step ${step.stepNumber} · Sunnah`}
                       </span>
                       {step.arabicPhrase && (
                         <button
@@ -458,11 +486,11 @@ export const WorshipToolsSuiteView: React.FC<WorshipToolsSuiteViewProps> = ({
                         dir="rtl"
                         className="font-quran text-lg text-[#9A7214] dark:text-[#E5C158] [letter-spacing:0] text-right"
                       >
-                        {step.arabicPhrase}
+                        <HighlightedArabicText text={step.arabicPhrase} />
                       </p>
                     )}
-                    <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                      {step.englishInstruction}
+                    <p className="text-xs text-neutral-800 dark:text-neutral-200 leading-relaxed">
+                      <HighlightedText text={step.englishInstruction} />
                     </p>
                     {step.schoolNotes[selectedSchool] && (
                       <div className="p-2.5 rounded-xl bg-[#FFF9E6] dark:bg-[#1E1807] border border-[#D4AF37]/40 text-[11.5px]">

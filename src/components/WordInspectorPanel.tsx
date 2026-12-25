@@ -7,6 +7,11 @@ import {
 } from '../utils/wordAnalysis';
 import { getCachedSurahWordsSync, getSurahWordsOffline } from '../utils/offlineWordStore';
 import { wordAudioPlayer } from '../utils/wordAudioPlayer';
+import {
+  HighlightedText,
+  getArabicWordTone,
+  ARABIC_TONE_CLASS_MAP,
+} from './HighlightedText';
 
 interface WordInspectorPanelProps {
   surahNumber: number;
@@ -132,6 +137,7 @@ export const WordInspectorPanel: React.FC<WordInspectorPanelProps> = ({
       >
         {words.map((w, idx) => {
           const isSelected = idx === safeIndex;
+          const chipTone = !isSelected ? getArabicWordTone(w.arabic) : null;
           return (
             <button
               key={`${w.position}-${w.bare}`}
@@ -140,22 +146,24 @@ export const WordInspectorPanel: React.FC<WordInspectorPanelProps> = ({
                 setSelectedIndex(idx);
                 handlePronounce(w, false);
               }}
-              className={`min-h-[56px] min-w-[76px] max-w-[185px] px-3.5 py-2.5 rounded-2xl border text-center transition-all active:scale-95 flex flex-col items-center justify-between gap-2 ${
+              className={`min-h-[52px] min-w-[68px] max-w-[180px] px-3 py-2 rounded-xl text-center transition-all active:scale-95 flex flex-col items-center justify-between gap-1.5 ${
                 isSelected
-                  ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-sm'
-                  : 'bg-neutral-100/90 dark:bg-neutral-900 text-black dark:text-white border-black/15 dark:border-white/15 hover:border-black dark:hover:border-white'
+                  ? 'bg-[#18181B] text-[#FAFAFA] dark:bg-[#F4F4F5] dark:text-[#111113]'
+                  : chipTone
+                  ? `${ARABIC_TONE_CLASS_MAP[chipTone]} hover:opacity-85`
+                  : 'bg-[var(--paper-subtle)] text-[var(--paper-ink)] hover:opacity-85'
               }`}
               title={`${w.transliteration} — ${w.literalMeaning}`}
             >
-              <span className="font-quran text-xl sm:text-2xl leading-[2.05] [letter-spacing:0] font-bold pt-0.5 block">
+              <span className="font-quran text-xl sm:text-2xl leading-[2.0] [letter-spacing:0] font-bold pt-0.5 block">
                 {w.arabic}
               </span>
               <span
                 dir="ltr"
-                className={`w-full pt-1.5 border-t text-[11px] sm:text-xs font-medium leading-snug whitespace-normal break-words ${
+                className={`w-full pt-1 text-[11px] sm:text-xs font-medium leading-snug whitespace-normal break-words ${
                   isSelected
-                    ? 'border-white/20 dark:border-black/20 text-neutral-100 dark:text-neutral-900'
-                    : 'border-black/10 dark:border-white/10 text-neutral-700 dark:text-neutral-300'
+                    ? 'text-neutral-200 dark:text-neutral-800'
+                    : 'text-[var(--paper-muted)]'
                 }`}
               >
                 {w.hasExactTranslation ? w.literalMeaning : w.syllables}
@@ -168,9 +176,7 @@ export const WordInspectorPanel: React.FC<WordInspectorPanelProps> = ({
       {/* Detailed Breakdown for Selected Word */}
       {activeWord && (
         <div
-          className={`rounded-2xl bg-neutral-50 dark:bg-neutral-900/80 border border-black/15 dark:border-white/15 ${
-            compact ? 'p-3.5 space-y-3' : 'p-4 space-y-3.5'
-          }`}
+          className={`pt-2 ${compact ? 'space-y-2.5' : 'space-y-3'}`}
           dir="ltr"
         >
           {/* Word + Audio Controls + Syllables */}
@@ -242,10 +248,10 @@ export const WordInspectorPanel: React.FC<WordInspectorPanelProps> = ({
             </div>
 
             <p className="text-sm font-bold text-black dark:text-white leading-snug">
-              "{activeWord.literalMeaning}"
+              "<HighlightedText text={activeWord.literalMeaning} />"
             </p>
             <p className="text-xs sm:text-[13px] text-neutral-800 dark:text-neutral-200 leading-relaxed select-text">
-              {activeWord.deepMeaning}
+              <HighlightedText text={activeWord.deepMeaning} />
             </p>
           </div>
 
@@ -275,10 +281,10 @@ export const WordInspectorPanel: React.FC<WordInspectorPanelProps> = ({
               {activeWord.rootEntry ? (
                 <>
                   <p className="text-xs font-semibold text-black dark:text-white leading-snug">
-                    Core Concept: {activeWord.rootEntry.coreConcept}
+                    Core Concept: <HighlightedText text={activeWord.rootEntry.coreConcept} />
                   </p>
                   <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                    {activeWord.rootEntry.deepMeaning}
+                    <HighlightedText text={activeWord.rootEntry.deepMeaning} />
                   </p>
 
                   {activeWord.rootEntry.derivatives.length > 0 && (
@@ -290,7 +296,7 @@ export const WordInspectorPanel: React.FC<WordInspectorPanelProps> = ({
                         {activeWord.rootEntry.derivatives.slice(0, 4).map((deriv, dIdx) => (
                           <div
                             key={dIdx}
-                            className="px-2.5 py-1.5 rounded-lg bg-white dark:bg-black border border-black/10 dark:border-white/15 flex items-center justify-between gap-2 text-xs"
+                            className="py-1 flex items-center justify-between gap-2 text-xs"
                           >
                             <div className="min-w-0">
                               <span className="font-semibold text-black dark:text-white block truncate text-[11px]">
@@ -330,7 +336,7 @@ export const WordInspectorPanel: React.FC<WordInspectorPanelProps> = ({
 
               {activeWord.pronunciationNote && (
                 <p className="text-xs font-medium text-neutral-900 dark:text-neutral-100 leading-relaxed">
-                  {activeWord.pronunciationNote}
+                  <HighlightedText text={activeWord.pronunciationNote} />
                 </p>
               )}
 
@@ -339,14 +345,14 @@ export const WordInspectorPanel: React.FC<WordInspectorPanelProps> = ({
                   {activeWord.pronunciationTips.map((tip, tIdx) => (
                     <div
                       key={tIdx}
-                      className="p-2 rounded-xl bg-white dark:bg-black border border-black/10 dark:border-white/15 text-xs space-y-0.5"
+                      className="py-1 text-xs space-y-0.5"
                     >
                       <div className="flex items-center justify-between gap-2 font-bold text-black dark:text-white">
                         <span className="text-[11px]">{tip.rule}</span>
                         <span className="font-quran text-sm">{tip.letter}</span>
                       </div>
                       <p className="text-[11px] text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                        {tip.howTo}
+                        <HighlightedText text={tip.howTo} />
                       </p>
                     </div>
                   ))}

@@ -124,7 +124,8 @@ export interface UserProfileData {
   translationFontSize: number;
   arabicGlowMode: 'gold' | 'emerald' | 'lunar' | 'off';
   glowIntensity: 'subtle' | 'intense';
-  calligraphyFont: 'amiri' | 'scheherazade';
+  calligraphyFont: 'amiri' | 'scheherazade' | 'indopak';
+  paperTheme?: 'light' | 'ivory' | 'obsidian' | 'midnight';
   showEnglish: boolean;
   showUrdu: boolean;
   showAssamese: boolean;

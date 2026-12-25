@@ -137,13 +137,7 @@ export default defineConfig(() => {
         },
         workbox: {
           maximumFileSizeToCacheInBytes: 15 * 1024 * 1024,
-          globPatterns: [
-            '**/*.{js,css,html,ico,png,svg,woff,woff2}',
-            'data/quran/*.json',
-            'data/tafsir-ur/*.json',
-            'data/tafsir/*.json',
-            'data/tafsir-as/*.json',
-          ],
+          globPatterns: ['**/*.{js,css,html,ico,png,svg,woff,woff2}'],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,
@@ -253,6 +247,36 @@ export default defineConfig(() => {
                 },
               },
             },
+            {
+              // Word-by-word pronunciation MP3s (QuranCDN)
+              urlPattern: /^https:\/\/audio\.qurancdn\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'annur-word-audio-v1',
+                expiration: {
+                  maxEntries: 12000,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              // Hadith API JSON fallback caching
+              urlPattern: /^https:\/\/cdn\.jsdelivr\.net\/gh\/fawazahmed0\/hadith-api.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'annur-hadith-api-v1',
+                expiration: {
+                  maxEntries: 500,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
           ],
         },
         devOptions: {
@@ -262,6 +286,26 @@ export default defineConfig(() => {
         },
       }),
     ],
+    optimizeDeps: {
+      include: ['react', 'react-dom', 'lucide-react', 'motion'],
+    },
+    build: {
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('node_modules/lucide-react')) {
+              return 'vendor-icons';
+            }
+            if (id.includes('node_modules/motion') || id.includes('node_modules/framer-motion')) {
+              return 'vendor-motion';
+            }
+            if (id.includes('node_modules/react') || id.includes('node_modules/react-dom')) {
+              return 'vendor-react';
+            }
+          },
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

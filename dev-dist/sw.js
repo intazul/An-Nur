@@ -81,7 +81,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "d41d8cd98f00b204e9800998ecf8427e"
   }, {
     "url": "index.html",
-    "revision": "0.2fbd684ioj"
+    "revision": "0.75r1pqbdpj8"
   }], {});
   workbox.cleanupOutdatedCaches();
   workbox.registerRoute(new workbox.NavigationRoute(workbox.createHandlerBoundToURL("index.html"), {
@@ -146,6 +146,24 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "cacheName": "quran-assamese-cdn-cache-v1",
     plugins: [new workbox.ExpirationPlugin({
       maxEntries: 300,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/audio\.qurancdn\.com\/.*/i, new workbox.CacheFirst({
+    "cacheName": "annur-word-audio-v1",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 12000,
+      maxAgeSeconds: 31536000
+    }), new workbox.CacheableResponsePlugin({
+      statuses: [0, 200]
+    })]
+  }), 'GET');
+  workbox.registerRoute(/^https:\/\/cdn\.jsdelivr\.net\/gh\/fawazahmed0\/hadith-api.*/i, new workbox.CacheFirst({
+    "cacheName": "annur-hadith-api-v1",
+    plugins: [new workbox.ExpirationPlugin({
+      maxEntries: 500,
       maxAgeSeconds: 31536000
     }), new workbox.CacheableResponsePlugin({
       statuses: [0, 200]

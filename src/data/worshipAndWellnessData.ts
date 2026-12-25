@@ -8,6 +8,7 @@ import { PrayerSchool } from '../utils/prayerTimes';
 export interface WuduStep {
   stepNumber: number;
   title: string;
+  isCompulsory?: boolean;
   arabicPhrase?: string;
   transliteration?: string;
   englishInstruction: string;
@@ -18,6 +19,7 @@ export interface SalahStep {
   stepNumber: number;
   postureKey: 'standing' | 'hands_folded' | 'bowing' | 'rising' | 'prostrating' | 'sitting' | 'salam';
   title: string;
+  isCompulsory?: boolean;
   arabicText: string;
   transliteration: string;
   englishMeaning: string;
@@ -94,6 +96,7 @@ export const WUDU_STEPS: WuduStep[] = [
   {
     stepNumber: 4,
     title: 'Wash the Entire Face (3× / Top-to-Chin)',
+    isCompulsory: true,
     englishInstruction:
       'Wash from the hairline to beneath the chin, and from earlobe to earlobe. Ensure water passes lightly through the beard.',
     schoolNotes: {
@@ -105,6 +108,7 @@ export const WUDU_STEPS: WuduStep[] = [
   {
     stepNumber: 5,
     title: 'Wash Right Arm, Then Left Arm Over Elbows',
+    isCompulsory: true,
     englishInstruction:
       'Wash the right forearm starting from fingertips up to and including the elbow, then repeat on the left forearm.',
     schoolNotes: {
@@ -116,6 +120,7 @@ export const WUDU_STEPS: WuduStep[] = [
   {
     stepNumber: 6,
     title: 'Wipe (Masah) the Head & Ears',
+    isCompulsory: true,
     englishInstruction:
       'With freshly moistened hands (or remaining moisture in Ja‘fari), wipe gently over the head and cleanse the inner & outer folds of the ears.',
     schoolNotes: {
@@ -129,6 +134,7 @@ export const WUDU_STEPS: WuduStep[] = [
   {
     stepNumber: 7,
     title: 'Wash / Wipe the Feet to Ankles & Closing Dua',
+    isCompulsory: true,
     arabicPhrase: 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ',
     transliteration:
       "Ash-hadu an la ilaha illAllahu wahdahu la sharika lah, wa ash-hadu anna Muhammadan 'abduhu wa rasuluh.",
@@ -149,6 +155,7 @@ export const SALAH_STEPS: SalahStep[] = [
     stepNumber: 1,
     postureKey: 'standing',
     title: '1. Facing Qiblah & Takbiratul Ihram',
+    isCompulsory: true,
     arabicText: 'اللَّهُ أَكْبَرُ',
     transliteration: 'Allahu Akbar',
     englishMeaning: 'Allah is the Greatest — entering sacred stillness by leaving worldly thoughts behind.',
@@ -164,6 +171,7 @@ export const SALAH_STEPS: SalahStep[] = [
     stepNumber: 2,
     postureKey: 'hands_folded',
     title: '2. Opening Supplication, Al-Fatihah & Surah',
+    isCompulsory: true,
     arabicText: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ۝ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
     transliteration: 'Bismillahir-Rahmanir-Rahim. Al-hamdu lillahi Rabbil-‘alamin...',
     englishMeaning: 'Recite Surah Al-Fatihah gently in every rak‘ah, followed by a Surah in the first two rak‘ahs.',
@@ -179,6 +187,7 @@ export const SALAH_STEPS: SalahStep[] = [
     stepNumber: 3,
     postureKey: 'bowing',
     title: '3. Ruku‘ (Calm Bowing with Level Back)',
+    isCompulsory: true,
     arabicText: 'سُبْحَانَ رَبِّيَ الْعَظِيمِ',
     transliteration: 'Subhana Rabbiyal-‘Azim (3×)',
     englishMeaning: 'Glory be to my Lord, the Supreme — palms resting firmly on knees with back straight and gaze downward.',
@@ -194,6 +203,7 @@ export const SALAH_STEPS: SalahStep[] = [
     stepNumber: 4,
     postureKey: 'rising',
     title: '4. I‘tidal (Standing Upright in Praise)',
+    isCompulsory: true,
     arabicText: 'سَمِعَ اللَّهُ لِمَنْ حَمِدَهُ ۝ رَبَّنَا وَلَكَ الْحَمْدُ',
     transliteration: "Sami'Allahu liman hamidah · Rabbana wa lakal-hamd",
     englishMeaning: 'Allah hears whoever praises Him. Our Lord, to You belongs all praise.',
@@ -209,6 +219,7 @@ export const SALAH_STEPS: SalahStep[] = [
     stepNumber: 5,
     postureKey: 'prostrating',
     title: '5. Sujud (Prostration on Seven Bones)',
+    isCompulsory: true,
     arabicText: 'سُبْحَانَ رَبِّيَ الأَعْلَى',
     transliteration: "Subhana Rabbiyal-A'la (3×)",
     englishMeaning: 'Glory be to my Lord, the Most High — forehead & nose, both palms, both knees, and toes grounded in complete humility.',
@@ -224,6 +235,7 @@ export const SALAH_STEPS: SalahStep[] = [
     stepNumber: 6,
     postureKey: 'sitting',
     title: '6. Sitting Between Sujud & Tashahhud',
+    isCompulsory: true,
     arabicText: 'رَبِّ اغْفِرْ لِي ۝ التَّحِيَّاتُ لِلَّهِ وَالصَّلَوَاتُ وَالطَّيِّبَاتُ',
     transliteration: 'Rabbighfir li · At-tahiyyatu lillahi was-salawatu wat-tayyibat...',
     englishMeaning: 'Ask forgiveness cleanly between prostrations, then recite Tashahhud and Salawat upon Ibrahim & Muhammad ﷺ.',
@@ -239,6 +251,7 @@ export const SALAH_STEPS: SalahStep[] = [
     stepNumber: 7,
     postureKey: 'salam',
     title: '7. Taslim (Concluding Peace)',
+    isCompulsory: true,
     arabicText: 'السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللَّهِ',
     transliteration: 'As-Salamu ‘Alaykum wa Rahmatullah',
     englishMeaning: 'Peace and Allah’s mercy be upon you — turning gently right then left toward angels and fellow worshipers.',

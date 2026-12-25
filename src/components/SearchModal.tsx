@@ -14,6 +14,7 @@ import { BUNDLED_SURAHS } from '../data/defaultSurahs';
 import { HADITH_CHAPTER_TOPICS } from '../data/hadithChapters';
 import { getAllCachedSurahsSync } from '../utils/offlineQuranStore';
 import { transliterateUrduToRoman } from '../utils/urduTransliteration';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -199,12 +200,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           </div>
 
           {/* Quick Emotion / Topic Chips */}
-          <div className="flex gap-1.5 overflow-x-auto pb-0.5 text-xs">
+          <div className="flex flex-wrap gap-1.5 pb-0.5 text-xs">
             {EMOTION_CHIPS.map((c) => (
               <button
                 key={c.label}
                 onClick={() => setQuery(c.query)}
-                className={`px-2.5 py-1 rounded-lg border whitespace-nowrap text-[11px] font-bold transition-all active:scale-95 ${
+                className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold transition-all active:scale-95 ${
                   query === c.query
                     ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-2xs'
                     : 'bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700'
@@ -328,10 +329,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <ChevronRight className="w-3.5 h-3.5" />
                     </div>
                     <p className="font-quran text-sm text-black dark:text-white text-right leading-loose" dir="rtl">
-                      {v.textArabic}
+                      <HighlightedArabicText text={v.textArabic} />
                     </p>
                     <p className="text-xs text-neutral-600 dark:text-neutral-300 line-clamp-2">
-                      {v.textEnglish}
+                      <HighlightedText text={v.textEnglish} />
                     </p>
                   </button>
                 ))}
@@ -367,7 +368,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       {h.nameEnglish}
                     </h4>
                     <p className="text-xs text-neutral-600 dark:text-neutral-300 italic">
-                      "{h.primaryQuestion}"
+                      "<HighlightedText text={h.primaryQuestion} />"
                     </p>
                   </button>
                 ))}

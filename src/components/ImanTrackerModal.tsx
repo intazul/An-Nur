@@ -272,12 +272,12 @@ export const ImanTrackerModal: React.FC<ImanTrackerModalProps> = ({
             </div>
 
             {/* Dhikr Selector Tabs */}
-            <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs">
+            <div className="flex flex-wrap gap-1.5 pb-1 text-xs">
               {DHIKR_PRESETS.map((d, idx) => (
                 <button
                   key={d.id}
                   onClick={() => setSelectedDhikrIndex(idx)}
-                  className={`px-3 py-1.5 rounded-lg border whitespace-nowrap font-bold transition-colors ${
+                  className={`px-3 py-1.5 rounded-lg border font-bold transition-colors ${
                     selectedDhikrIndex === idx
                       ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-2xs'
                       : 'bg-white dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700'

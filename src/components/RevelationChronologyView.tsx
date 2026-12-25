@@ -18,6 +18,7 @@ import {
 } from '../data/chronologicalRevelationTimeline';
 import { Ayah, SurahDetail, UserProfileData } from '../types/quran';
 import { getCachedSurahSync, getSurahFromIdb } from '../utils/offlineQuranStore';
+import { HighlightedText } from './HighlightedText';
 
 interface RevelationChronologyViewProps {
   profile: UserProfileData;
@@ -182,8 +183,8 @@ export const RevelationChronologyView: React.FC<RevelationChronologyViewProps> =
         )}
 
         {/* Thread Density Toggle + Era Filter Row */}
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1 py-0.5">
             {(
               [
                 { id: 'all', label: 'All' },
@@ -196,7 +197,7 @@ export const RevelationChronologyView: React.FC<RevelationChronologyViewProps> =
                 key={tab.id}
                 type="button"
                 onClick={() => setFilter(tab.id)}
-                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all shrink-0 tabular-nums ${
+                className={`px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all tabular-nums ${
                   filter === tab.id
                     ? tab.id === 'landmarks'
                       ? 'bg-[#D4AF37] text-black'
@@ -354,7 +355,9 @@ export const RevelationChronologyView: React.FC<RevelationChronologyViewProps> =
                                 <p
                                   dir="rtl"
                                   className={`${
-                                    profile.calligraphyFont === 'scheherazade'
+                                    profile.calligraphyFont === 'indopak'
+                                      ? 'font-indopak'
+                                      : profile.calligraphyFont === 'scheherazade'
                                       ? 'font-scheherazade'
                                       : 'font-quran'
                                   } text-lg sm:text-xl leading-[2.2] [letter-spacing:0] font-bold text-black dark:text-white text-right`}
@@ -368,7 +371,7 @@ export const RevelationChronologyView: React.FC<RevelationChronologyViewProps> =
                                   <span className="font-bold text-[#8F680C] dark:text-[#F3D578] tabular-nums mr-1.5">
                                     {node.surahNumber}:{ayah.numberInSurah}
                                   </span>
-                                  {ayah.textEnglish}
+                                  <HighlightedText text={ayah.textEnglish} />
                                 </p>
                               </div>
                             ))}
@@ -418,7 +421,7 @@ export const RevelationChronologyView: React.FC<RevelationChronologyViewProps> =
                               Why These Verses Came:
                             </span>
                             <p className="text-neutral-800 dark:text-neutral-200 leading-relaxed">
-                              {node.whyRevealedConnection}
+                              <HighlightedText text={node.whyRevealedConnection} />
                             </p>
                           </div>
 
@@ -427,7 +430,7 @@ export const RevelationChronologyView: React.FC<RevelationChronologyViewProps> =
                               What Was Happening at That Moment:
                             </span>
                             <p className="text-neutral-900 dark:text-neutral-100 leading-relaxed">
-                              {node.whatWasHappening}
+                              <HighlightedText text={node.whatWasHappening} />
                             </p>
                           </div>
                         </div>

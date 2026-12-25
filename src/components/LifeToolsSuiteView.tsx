@@ -27,6 +27,7 @@ import {
   saveZakahAndFastLedger,
   ZakahAndFastLedger,
 } from '../utils/sanctuaryStorage';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 export type LifeToolsTab = 'heart_rescue' | 'zakah_fasts' | 'wellness';
 
@@ -216,7 +217,7 @@ export const LifeToolsSuiteView: React.FC<LifeToolsSuiteViewProps> = ({
       </header>
 
       {/* 3-Tab Switcher */}
-      <div className="shrink-0 px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 overflow-x-auto scrollbar-none">
+      <div className="shrink-0 px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950">
         <div className="grid grid-cols-3 gap-1.5">
           {[
             { id: 'heart_rescue' as LifeToolsTab, label: 'Heart Rescue', icon: HeartHandshake },
@@ -258,10 +259,10 @@ export const LifeToolsSuiteView: React.FC<LifeToolsSuiteViewProps> = ({
             </div>
 
             {/* Filter Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
               <button
                 onClick={() => setSelectedSituationId('all')}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition-all shrink-0 ${
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all ${
                   selectedSituationId === 'all'
                     ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                     : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -275,7 +276,7 @@ export const LifeToolsSuiteView: React.FC<LifeToolsSuiteViewProps> = ({
                   <button
                     key={sit.id}
                     onClick={() => setSelectedSituationId(sit.id)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition-all shrink-0 ${
+                    className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all ${
                       active
                         ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black dark:border-[#D4AF37]'
                         : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -319,13 +320,13 @@ export const LifeToolsSuiteView: React.FC<LifeToolsSuiteViewProps> = ({
                       dir="rtl"
                       className="font-quran text-xl sm:text-2xl leading-[2.1] text-right text-black dark:text-white [letter-spacing:0]"
                     >
-                      {sit.arabicDua}
+                      <HighlightedArabicText text={sit.arabicDua} />
                     </p>
                     <p className="text-[11.5px] font-semibold italic text-[#9A7214] dark:text-[#E5C158] leading-relaxed">
                       {sit.transliteration}
                     </p>
                     <p className="text-xs text-neutral-800 dark:text-neutral-200 leading-relaxed">
-                      {sit.englishMeaning}
+                      <HighlightedText text={sit.englishMeaning} />
                     </p>
                   </div>
 
@@ -339,7 +340,9 @@ export const LifeToolsSuiteView: React.FC<LifeToolsSuiteViewProps> = ({
                         <span className="w-5 h-5 rounded-full bg-neutral-100 dark:bg-neutral-800 text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
                           {i + 1}
                         </span>
-                        <span className="leading-relaxed">{step}</span>
+                        <span className="leading-relaxed">
+                          <HighlightedText text={step} />
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -434,12 +437,12 @@ export const LifeToolsSuiteView: React.FC<LifeToolsSuiteViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+              <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
                 {(Object.keys(CURRENCY_META) as CurrencyCode[]).map((code) => (
                   <button
                     key={code}
                     onClick={() => handleCurrencySwitch(code)}
-                    className={`min-h-[36px] px-3 py-1 rounded-xl border text-[11px] font-bold shrink-0 transition-all ${
+                    className={`min-h-[36px] px-3 py-1 rounded-xl border text-[11px] font-bold transition-all ${
                       ledger.currency === code
                         ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                         : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-700'
@@ -713,12 +716,12 @@ export const LifeToolsSuiteView: React.FC<LifeToolsSuiteViewProps> = ({
             </div>
 
             {/* Category Filter */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
               {(['All', 'Morning', 'Nutrition', 'Body', 'Evening'] as const).map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setWellnessCat(cat)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-[11px] font-bold whitespace-nowrap transition-all shrink-0 ${
+                  className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-[11px] font-bold transition-all ${
                     wellnessCat === cat
                       ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black dark:border-[#D4AF37]'
                       : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -765,7 +768,9 @@ export const LifeToolsSuiteView: React.FC<LifeToolsSuiteViewProps> = ({
                             {item.arabicLabel}
                           </span>
                         </div>
-                        <p className="text-[11px] opacity-80 leading-relaxed">{item.benefit}</p>
+                        <p className="text-[11px] opacity-90 leading-relaxed">
+                          <HighlightedText text={item.benefit} onInverted={checked} />
+                        </p>
                         <span className="text-[10px] font-medium opacity-70 block">
                           {item.category} · {item.source}
                         </span>

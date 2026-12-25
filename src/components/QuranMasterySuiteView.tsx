@@ -30,6 +30,7 @@ import {
   TadabburNoteItem,
   TadabburThemeTag,
 } from '../utils/sanctuaryStorage';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 export type QuranMasteryTab = 'makharij' | 'hifz_sr' | 'tadabbur' | 'postcard';
 
@@ -405,7 +406,7 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
         </div>
 
         {/* 4 Studio Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pb-0.5">
           {[
             { id: 'makharij', label: 'Makharij & Voice' },
             { id: 'hifz_sr', label: 'Spaced Hifz' },
@@ -415,7 +416,7 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as QuranMasteryTab)}
-              className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+              className={`min-h-[38px] px-2.5 py-1.5 rounded-xl border text-xs font-bold text-center transition-all ${
                 activeTab === tab.id
                   ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                   : 'bg-neutral-50 dark:bg-neutral-950 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -594,12 +595,12 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
                 {MAKHRAJ_ZONES.map((z) => (
                   <button
                     key={z.id}
                     onClick={() => setSelectedZone(z.id)}
-                    className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold whitespace-nowrap shrink-0 ${
+                    className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold ${
                       selectedZone === z.id
                         ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                         : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-800'
@@ -637,11 +638,12 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
                   </div>
 
                   <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                    {card.howToArticulate}
+                    <HighlightedText text={card.howToArticulate} />
                   </p>
 
                   <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
-                    <strong className="text-black dark:text-white">Avoid:</strong> {card.commonMistake}
+                    <strong className="text-black dark:text-white">Avoid:</strong>{' '}
+                    <HighlightedText text={card.commonMistake} />
                   </p>
 
                   <div className="flex items-center justify-between gap-2 pt-2 border-t border-neutral-200/70 dark:border-neutral-800/70">
@@ -868,16 +870,16 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
                               : ''
                           }`}
                         >
-                          {v.arabic}
+                          <HighlightedArabicText text={v.arabic} />
                         </p>
                         <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
-                          {v.clue}
+                          <HighlightedText text={v.clue} />
                         </p>
                       </div>
                     ))}
 
                     <p className="text-[11.5px] text-black dark:text-white bg-[#FFF9E6] dark:bg-[#1E1807] p-2.5 rounded-xl border border-[#D4AF37]/40">
-                      <strong>Anchor:</strong> {pair.memoryAnchor}
+                      <strong>Anchor:</strong> <HighlightedText text={pair.memoryAnchor} />
                     </p>
                   </div>
                 ))}
@@ -917,12 +919,12 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
                 />
               </div>
 
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+              <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
                 {THEME_TAGS.map((tag) => (
                   <button
                     key={tag}
                     onClick={() => setDraftTag(tag)}
-                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] font-bold whitespace-nowrap shrink-0 ${
+                    className={`min-h-[32px] px-2.5 py-1 rounded-lg border text-[11px] font-bold ${
                       draftTag === tag
                         ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                         : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-700'
@@ -959,12 +961,12 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
             </div>
 
             {/* Filter By Theme Collection */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
               {(['All', ...THEME_TAGS] as const).map((tag) => (
                 <button
                   key={tag}
                   onClick={() => setFilterTag(tag)}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold whitespace-nowrap shrink-0 ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold ${
                     filterTag === tag
                       ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                       : 'bg-white dark:bg-neutral-950 border-neutral-300 dark:border-neutral-800'
@@ -1026,7 +1028,7 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
         {activeTab === 'postcard' && (
           <div className="space-y-4 pb-6">
             {/* Presets */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
               {PRESET_POSTCARDS.map((p, idx) => (
                 <button
                   key={idx}
@@ -1035,7 +1037,7 @@ export const QuranMasterySuiteView: React.FC<QuranMasterySuiteViewProps> = ({
                     setCardEnglish(p.englishText);
                     setCardRef(p.reference);
                   }}
-                  className="min-h-[34px] px-3 py-1 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 text-[11px] font-bold whitespace-nowrap shrink-0"
+                  className="min-h-[34px] px-3 py-1 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 text-[11px] font-bold"
                 >
                   {p.reference}
                 </button>

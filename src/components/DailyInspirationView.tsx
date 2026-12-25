@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { DailyInspirationItem, getTodaysInspirations } from '../data/dailyInspirations';
 import { playGentleChime } from '../utils/notifications';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 interface DailyInspirationViewProps {
   onBackToDashboard: () => void;
@@ -82,9 +83,9 @@ export const DailyInspirationView: React.FC<DailyInspirationViewProps> = ({
   if (hasJournalToday || journalNote.trim().length > 5) score += 34;
   const reflectionPercent = Math.min(100, score);
 
-  // Circumference for animated percent ring
-  const ringRadius = 45;
-  const ringCircumference = 2 * Math.PI * ringRadius; // ~282.7
+  // Circumference for animated percent ring (inside viewBox 0 0 100 100)
+  const ringRadius = 42;
+  const ringCircumference = 2 * Math.PI * ringRadius; // ~263.9
   const ringOffset = ringCircumference - (ringCircumference * reflectionPercent) / 100;
 
   const handleCopyWisdom = (item: DailyInspirationItem) => {
@@ -260,9 +261,9 @@ export const DailyInspirationView: React.FC<DailyInspirationViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between max-w-md w-full mx-auto min-h-screen bg-white dark:bg-black px-5 py-3 overflow-y-auto select-none">
+    <div className="flex-1 min-h-0 block max-w-md w-full mx-auto bg-white dark:bg-black px-5 py-3 pb-6 overflow-y-auto overflow-x-clip select-none">
       {/* 1. Header Bar */}
-      <div className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800">
+      <div className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
         <button
           onClick={onBackToDashboard}
           className="min-h-[44px] min-w-[44px] -ml-2 flex items-center justify-center text-black dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 rounded-xl transition-colors active:scale-95"
@@ -310,10 +311,10 @@ export const DailyInspirationView: React.FC<DailyInspirationViewProps> = ({
 
         {/* Animated SVG Ring */}
         <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
-          <svg className="w-full h-full -rotate-90">
+          <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
             <circle
-              cx="50%"
-              cy="50%"
+              cx="50"
+              cy="50"
               r={ringRadius}
               fill="none"
               stroke="currentColor"
@@ -321,8 +322,8 @@ export const DailyInspirationView: React.FC<DailyInspirationViewProps> = ({
               className="opacity-20"
             />
             <circle
-              cx="50%"
-              cy="50%"
+              cx="50"
+              cy="50"
               r={ringRadius}
               fill="none"
               stroke="currentColor"
@@ -405,11 +406,11 @@ export const DailyInspirationView: React.FC<DailyInspirationViewProps> = ({
               className="font-quran text-2xl sm:text-3xl text-black dark:text-white leading-relaxed font-bold text-right pt-1"
               dir="rtl"
             >
-              {inspirations.ayah.arabicText}
+              <HighlightedArabicText text={inspirations.ayah.arabicText} />
             </p>
 
             <p className="text-sm text-neutral-800 dark:text-neutral-200 leading-relaxed font-medium">
-              "{inspirations.ayah.englishText}"
+              "<HighlightedText text={inspirations.ayah.englishText} />"
             </p>
 
             <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs">
@@ -456,11 +457,11 @@ export const DailyInspirationView: React.FC<DailyInspirationViewProps> = ({
               className="font-quran text-2xl text-black dark:text-white leading-relaxed font-bold text-right pt-1"
               dir="rtl"
             >
-              {inspirations.hadith.arabicText}
+              <HighlightedArabicText text={inspirations.hadith.arabicText} />
             </p>
 
             <p className="text-sm text-neutral-800 dark:text-neutral-200 leading-relaxed font-medium">
-              "{inspirations.hadith.englishText}"
+              "<HighlightedText text={inspirations.hadith.englishText} />"
             </p>
 
             <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex items-center justify-between text-xs">
@@ -487,8 +488,8 @@ export const DailyInspirationView: React.FC<DailyInspirationViewProps> = ({
               <Sparkles className="w-4 h-4 text-black dark:text-white" />
               <span>Deep Linguistic Exegesis</span>
             </h3>
-            <p className="text-xs text-neutral-600 dark:text-neutral-300 leading-relaxed">
-              {inspirations.ayah.reflection}
+            <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
+              <HighlightedText text={inspirations.ayah.reflection} />
             </p>
 
             <div className="p-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-2 text-xs">
@@ -539,12 +540,12 @@ export const DailyInspirationView: React.FC<DailyInspirationViewProps> = ({
             </h3>
 
             {/* Mood selector */}
-            <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs">
+            <div className="flex flex-wrap gap-1.5 pb-1 text-xs">
               {['Grateful', 'Seeking Strength', 'Repentant', 'At Peace', 'Reflective'].map((m) => (
                 <button
                   key={m}
                   onClick={() => setSelectedMood(m)}
-                  className={`px-3 py-1.5 rounded-xl border whitespace-nowrap font-bold transition-all ${
+                  className={`px-3 py-1.5 rounded-xl border font-bold transition-all ${
                     selectedMood === m
                       ? 'bg-black text-white dark:bg-white dark:text-black shadow-xs'
                       : 'bg-neutral-50 dark:bg-neutral-950 text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-neutral-800'

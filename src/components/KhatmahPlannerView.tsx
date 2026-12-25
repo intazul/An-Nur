@@ -187,9 +187,9 @@ export const KhatmahPlannerView: React.FC<KhatmahPlannerViewProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col justify-between max-w-md w-full mx-auto min-h-screen bg-white dark:bg-black text-black dark:text-white px-5 pt-2 pb-5 overflow-y-auto select-none">
+    <div className="flex-1 min-h-0 block max-w-md w-full mx-auto bg-white dark:bg-black text-black dark:text-white px-5 pt-2 pb-6 overflow-y-auto overflow-x-clip select-none">
       {/* 1. Minimalist Header */}
-      <header className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800">
+      <header className="flex items-center justify-between py-2 border-b border-neutral-200 dark:border-neutral-800 shrink-0">
         <button
           onClick={onBackToDashboard}
           className="min-w-[44px] min-h-[44px] -ml-2 flex items-center justify-center rounded-full text-black dark:text-white hover:bg-neutral-100 dark:hover:bg-neutral-900 transition-colors active:scale-95"
@@ -258,12 +258,12 @@ export const KhatmahPlannerView: React.FC<KhatmahPlannerViewProps> = ({
             <span className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 block px-0.5">
               Completion Pace
             </span>
-            <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-1 text-xs">
               {PLANS.map((p) => (
                 <button
                   key={p.days}
                   onClick={() => handleSelectPlan(p.days)}
-                  className={`px-3.5 py-2 rounded-2xl border text-left whitespace-nowrap transition-all font-semibold ${
+                  className={`px-3.5 py-2 rounded-2xl border text-left transition-all font-semibold ${
                     plan.totalDays === p.days
                       ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white'
                       : 'bg-neutral-50 dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400'

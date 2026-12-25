@@ -190,24 +190,24 @@ export const KhatmahPlannerModal: React.FC<KhatmahPlannerModalProps> = ({
 
             {/* Circular Progress Display */}
             <div className="relative w-36 h-36 mx-auto flex items-center justify-center">
-              <svg className="w-full h-full -rotate-90">
+              <svg className="w-full h-full -rotate-90" viewBox="0 0 100 100">
                 <circle
-                  cx="50%"
-                  cy="50%"
-                  r="42%"
+                  cx="50"
+                  cy="50"
+                  r="42"
                   fill="none"
                   stroke="#333"
                   strokeWidth="8"
                 />
                 <circle
-                  cx="50%"
-                  cy="50%"
-                  r="42%"
+                  cx="50"
+                  cy="50"
+                  r="42"
                   fill="none"
                   stroke="#fbbf24"
                   strokeWidth="8"
-                  strokeDasharray="264"
-                  strokeDashoffset={264 - (264 * progressPercent) / 100}
+                  strokeDasharray="263.89"
+                  strokeDashoffset={263.89 - (263.89 * progressPercent) / 100}
                   strokeLinecap="round"
                   className="transition-all duration-300"
                 />

@@ -16,6 +16,7 @@ import {
   SAHABAH_AND_AHL_AL_BAYT,
 } from '../data/seerahAndAtlasData';
 import { ASMA_AL_HUSNA } from '../data/sacredCompanionsData';
+import { HighlightedText } from './HighlightedText';
 
 export type SeerahAtlasTab = 'sahabah' | 'atlas' | 'names_shamail';
 
@@ -163,7 +164,7 @@ export const SeerahAtlasSuiteView: React.FC<SeerahAtlasSuiteViewProps> = ({
         {/* TAB 1: Sahabah, Mothers & Ahl al-Bayt */}
         {activeTab === 'sahabah' && (
           <div className="space-y-3.5 pb-6">
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
               {[
                 { id: 'all', label: 'All Chronicles' },
                 { id: 'mothers_ahl_bayt', label: 'Mothers & Ahl al-Bayt' },
@@ -173,7 +174,7 @@ export const SeerahAtlasSuiteView: React.FC<SeerahAtlasSuiteViewProps> = ({
                 <button
                   key={g.id}
                   onClick={() => setCompanionGroup(g.id as CompanionGroup)}
-                  className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 ${
+                  className={`min-h-[36px] px-3 py-1 rounded-xl border text-xs font-bold ${
                     companionGroup === g.id
                       ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                       : 'bg-white dark:bg-neutral-950 border-neutral-300 dark:border-neutral-800'
@@ -209,18 +210,20 @@ export const SeerahAtlasSuiteView: React.FC<SeerahAtlasSuiteViewProps> = ({
                 </div>
 
                 <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                  {comp.summary}
+                  <HighlightedText text={comp.summary} />
                 </p>
 
                 <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500 block">
                     Defining Moment
                   </span>
-                  <p className="text-xs leading-relaxed">{comp.definingMoment}</p>
+                  <p className="text-xs leading-relaxed">
+                    <HighlightedText text={comp.definingMoment} />
+                  </p>
                 </div>
 
                 <p className="text-xs italic text-[#8A6412] dark:text-[#E5C158] leading-relaxed">
-                  {comp.virtueHadith}
+                  <HighlightedText text={comp.virtueHadith} />
                 </p>
 
                 <div className="flex items-center justify-between gap-2 pt-1 border-t border-neutral-200/70 dark:border-neutral-800/70 text-[10.5px]">
@@ -351,12 +354,12 @@ export const SeerahAtlasSuiteView: React.FC<SeerahAtlasSuiteViewProps> = ({
             </div>
 
             {/* Quick Location Selector Strip */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
               {SACRED_ATLAS_LOCATIONS.map((loc) => (
                 <button
                   key={loc.id}
                   onClick={() => setSelectedAtlasId(loc.id)}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold whitespace-nowrap shrink-0 ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-xl border text-[11px] font-bold ${
                     selectedLocation.id === loc.id
                       ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                       : 'bg-white dark:bg-neutral-950 border-neutral-300 dark:border-neutral-800'
@@ -394,7 +397,7 @@ export const SeerahAtlasSuiteView: React.FC<SeerahAtlasSuiteViewProps> = ({
               </p>
 
               <p className="text-xs text-black dark:text-white leading-relaxed">
-                {selectedLocation.historicalEvent}
+                <HighlightedText text={selectedLocation.historicalEvent} />
               </p>
 
               <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#D4AF37]/25 text-[10.5px]">
@@ -469,7 +472,7 @@ export const SeerahAtlasSuiteView: React.FC<SeerahAtlasSuiteViewProps> = ({
                     </div>
 
                     <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                      {item.detail}
+                      <HighlightedText text={item.detail} />
                     </p>
 
                     <div className="flex items-center justify-between gap-2 pt-1 text-[10.5px]">
@@ -509,7 +512,7 @@ export const SeerahAtlasSuiteView: React.FC<SeerahAtlasSuiteViewProps> = ({
                     </div>
                     <h3 className="text-xs font-bold">{name.transliteration}</h3>
                     <p className="text-[11px] font-semibold text-neutral-600 dark:text-neutral-400">
-                      {name.meaning}
+                      <HighlightedText text={name.meaning} />
                     </p>
                     <p className="text-[10.5px] font-mono text-neutral-500 leading-snug">
                       Ref: {name.quranRef}

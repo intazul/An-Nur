@@ -279,7 +279,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
 
         {/* Preset Selector Carousel */}
         <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950/40">
-          <div className="flex gap-1.5 overflow-x-auto pb-1 text-xs">
+          <div className="flex flex-wrap gap-1.5 pb-1 text-xs">
             {PRESETS.map((p, idx) => (
               <button
                 key={p.id}
@@ -287,7 +287,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
                   setSelectedPresetIndex(idx);
                   setCurrentCount(0);
                 }}
-                className={`px-3 py-2 rounded-xl border whitespace-nowrap font-bold transition-all text-xs active:scale-95 ${
+                className={`px-3 py-2 rounded-xl border font-bold transition-all text-xs active:scale-95 ${
                   selectedPresetIndex === idx
                     ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-2xs'
                     : 'bg-white dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border-neutral-200 dark:border-neutral-800'
@@ -300,7 +300,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
         </div>
 
         {/* Scrollable / Interactive Center */}
-        <div className="flex-1 overflow-y-auto p-5 flex flex-col items-center justify-between space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto p-5 flex flex-col items-center justify-between space-y-4">
           {/* Active Dhikr Card */}
           <div className="w-full text-center space-y-2">
             {stageName && (
@@ -322,7 +322,7 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
           </div>
 
           {/* Central Interactive Tactile Bead Button */}
-          <div className="py-2">
+          <div className="py-2 shrink-0">
             <button
               onClick={handleTap}
               onMouseDown={() => setIsPressing(true)}
@@ -334,25 +334,28 @@ export const SmartTasbihModal: React.FC<SmartTasbihModalProps> = ({
               }`}
             >
               {/* Outer circular progress ring */}
-              <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none p-1.5">
+              <svg
+                viewBox="0 0 100 100"
+                className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none p-1.5"
+              >
                 <circle
-                  cx="50%"
-                  cy="50%"
-                  r="45%"
+                  cx="50"
+                  cy="50"
+                  r="45"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="3"
                   className="text-neutral-700 opacity-30"
                 />
                 <circle
-                  cx="50%"
-                  cy="50%"
-                  r="45%"
+                  cx="50"
+                  cy="50"
+                  r="45"
                   fill="none"
                   stroke="#fbbf24"
                   strokeWidth="4"
-                  strokeDasharray="283"
-                  strokeDashoffset={283 - (283 * targetProgressPercent) / 100}
+                  strokeDasharray="282.74"
+                  strokeDashoffset={282.74 - (282.74 * targetProgressPercent) / 100}
                   strokeLinecap="round"
                   className="transition-all duration-150"
                 />

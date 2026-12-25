@@ -147,7 +147,7 @@ export const SurahListView: React.FC<SurahListViewProps> = ({
         </div>
 
         {/* Filter Pills */}
-        <div className="flex gap-1.5 pt-2.5 text-[11px] overflow-x-auto no-scrollbar">
+        <div className="flex flex-wrap gap-1.5 pt-2.5 text-[11px]">
           {[
             { id: 'all', label: `All (${ALL_SURAHS.length})` },
             { id: 'meccan', label: 'Meccan (86)' },
@@ -157,7 +157,7 @@ export const SurahListView: React.FC<SurahListViewProps> = ({
             <button
               key={tab.id}
               onClick={() => setFilterType(tab.id as 'all' | 'meccan' | 'medinan' | 'favorites')}
-              className={`px-3 py-1.5 rounded-full border font-semibold transition-all whitespace-nowrap ${
+              className={`px-3 py-1.5 rounded-full border font-semibold transition-all ${
                 filterType === tab.id
                   ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white'
                   : 'bg-white dark:bg-black text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-neutral-800 hover:border-neutral-400'

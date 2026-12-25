@@ -25,6 +25,7 @@ import {
   unmarkHadithLearned,
 } from '../utils/offlineHadithStorage';
 import { playGentleChime } from '../utils/notifications';
+import { HighlightedText, HighlighterLegend, HighlightedArabicText } from './HighlightedText';
 
 interface HadithLibraryViewProps {
   onBackToDashboard: () => void;
@@ -200,25 +201,25 @@ export const HadithLibraryView: React.FC<HadithLibraryViewProps> = ({
           </button>
         </div>
 
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none snap-x">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pb-1">
           {SAHIH_BOOKS.map((book) => {
             const isSelected = activeBookId === book.id;
             return (
               <button
                 key={book.id}
                 onClick={() => handleSelectBook(book.id)}
-                className={`snap-start shrink-0 px-3 py-1.5 rounded-xl border text-left transition-all active:scale-95 flex items-center gap-2 ${
+                className={`px-3 py-1.5 rounded-xl border text-left transition-all active:scale-95 flex items-center gap-2 min-w-0 ${
                   isSelected
                     ? 'bg-black text-white dark:bg-white dark:text-black border-black dark:border-white shadow-xs font-bold'
                     : 'bg-white dark:bg-neutral-800 text-neutral-800 dark:text-neutral-300 border-neutral-200 dark:border-neutral-700 font-medium hover:border-neutral-400'
                 }`}
               >
                 <div
-                  className={`w-2 h-5 rounded-sm bg-gradient-to-b ${book.coverGradient}`}
+                  className={`w-2 h-5 rounded-sm bg-gradient-to-b shrink-0 ${book.coverGradient}`}
                 />
-                <div className="text-left leading-tight">
+                <div className="text-left leading-tight min-w-0">
                   <div className="text-xs truncate font-cinzel">{book.nameEnglish.replace('Sahih ', '')}</div>
-                  <div className="text-[9px] opacity-75 font-quran" dir="rtl">
+                  <div className="text-[9px] opacity-75 font-quran truncate" dir="rtl">
                     {book.nameArabic.split(' ')[0]}
                   </div>
                 </div>
@@ -284,18 +285,17 @@ export const HadithLibraryView: React.FC<HadithLibraryViewProps> = ({
               {/* Clean Dark Arabic Calligraphy (Glowing effect removed for pure clarity) */}
               <div className="pt-1 text-right select-text leading-[2.3]" dir="rtl">
                 <p className="font-quran text-base sm:text-lg text-neutral-950 dark:text-neutral-50 leading-[2.4] font-bold font-arabic-clean select-text">
-                  {currentHadith.textArabic}
+                  <HighlightedArabicText text={currentHadith.textArabic} />
                 </p>
               </div>
 
               {/* Classical Book-Serif English Translation (Lora / Crimson Pro) */}
-              <div className="pt-2.5 border-t border-neutral-200 dark:border-neutral-800 text-left select-text">
+              <div className="pt-2.5 border-t border-neutral-200 dark:border-neutral-800 text-left select-text space-y-2">
+                <HighlighterLegend />
                 <p className="font-book-serif text-[14px] sm:text-[15.5px] leading-[1.8] text-neutral-900 dark:text-neutral-100">
-                  "{currentHadith.textEnglish}"
+                  “<HighlightedText text={currentHadith.textEnglish} />”
                 </p>
               </div>
-
-
 
               {/* Core Lesson Takeaway */}
               {currentHadith.keyLesson && (
@@ -304,7 +304,7 @@ export const HadithLibraryView: React.FC<HadithLibraryViewProps> = ({
                     Key Lesson to Remember
                   </span>
                   <p className="text-neutral-900 dark:text-neutral-100 font-medium leading-snug">
-                    {currentHadith.keyLesson}
+                    <HighlightedText text={currentHadith.keyLesson} />
                   </p>
                 </div>
               )}

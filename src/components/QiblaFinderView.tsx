@@ -648,14 +648,14 @@ export const QiblaFinderView: React.FC<QiblaFinderViewProps> = ({ onBackToDashbo
               </div>
 
               {/* Region Pills */}
-              <div className="flex gap-1.5 overflow-x-auto pb-0.5 scrollbar-none snap-x">
+              <div className="flex flex-wrap gap-1.5 pb-0.5">
                 {REGION_FILTERS.map((reg) => {
                   const isSelected = selectedRegion === reg;
                   return (
                     <button
                       key={reg}
                       onClick={() => setSelectedRegion(reg)}
-                      className={`snap-start shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${
                         isSelected
                           ? 'bg-black text-white dark:bg-white dark:text-black'
                           : 'bg-white dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700'

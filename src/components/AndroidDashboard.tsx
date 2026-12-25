@@ -18,6 +18,7 @@ import {
   Lock,
   Bell,
   Heart,
+  Repeat,
 } from 'lucide-react';
 import { FluidCircle } from './FluidCircle';
 import { DailyPrayers, ImanDayRecord, LastReadPosition, UserProfileData } from '../types/quran';
@@ -25,6 +26,8 @@ import { isPrayerTickLocked, PRAYER_SCHOOL_META, PrayerStatus } from '../utils/p
 import { calculateImanBreakdown } from '../utils/imanScore';
 import { getRamadanStatus } from '../utils/hijriCalendar';
 import { loadRamadanLedger, summarizeRamadanLedger } from '../utils/ramadanLedger';
+import { ALL_SURAHS } from '../data/surahList';
+import { buildSurahBlocks, loadHifzStore } from '../utils/hifzSessionStore';
 
 interface AndroidDashboardProps {
   imanRecord: ImanDayRecord;
@@ -56,6 +59,8 @@ interface AndroidDashboardProps {
   onOpenRevelationTimeline?: () => void;
   onOpenNotifications?: () => void;
   onOpenPropheticFavorites?: () => void;
+  onOpenSalahEncyclopedia?: () => void;
+  onOpenMemorization?: () => void;
 }
 
 export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
@@ -85,6 +90,8 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
   onOpenRevelationTimeline,
   onOpenNotifications,
   onOpenPropheticFavorites,
+  onOpenSalahEncyclopedia,
+  onOpenMemorization,
 }) => {
   const imanBreakdown = calculateImanBreakdown(imanRecord, profile);
   const completedCount = imanBreakdown.completedFard;
@@ -103,38 +110,46 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
     return summarizeRamadanLedger(ledger);
   }, [ramadanStatus]);
 
+  const hifzSummary = useMemo(() => {
+    const store = loadHifzStore();
+    const sNum = store.settings.activeSurahNumber || lastRead.surahNumber || 1;
+    const meta = ALL_SURAHS.find((s) => s.number === sNum) || ALL_SURAHS[0];
+    const sess = store.sessions[sNum];
+    const blockSize = sess?.blockSize || store.settings.blockSize || 5;
+    const blocks = buildSurahBlocks(meta.numberOfAyahs, blockSize);
+    const activeBlock = blocks[Math.min(sess?.currentBlockIndex || 0, blocks.length - 1)] || blocks[0];
+    const masteredCount = sess?.masteredBlocks?.length || 0;
+    return {
+      surahName: meta.nameEnglish,
+      fromAyah: activeBlock.fromAyah,
+      toAyah: activeBlock.toAyah,
+      masteredCount,
+      totalBlocks: blocks.length,
+    };
+  }, [lastRead.surahNumber]);
+
   return (
-    <div className="flex-1 flex flex-col max-w-md sm:max-w-lg w-full mx-auto px-5 pt-1 pb-10 select-none bg-white dark:bg-black text-black dark:text-white overflow-y-auto scroll-smooth-touch space-y-6 animate-view-enter">
-      {/* 1. Gallery Minimalist Header */}
-      <header className="flex items-center justify-between gap-5 py-2.5">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <h1 className="whitespace-nowrap flex items-baseline gap-2 min-w-0">
-            <span className="font-brand-calligraphy text-[25px] leading-none text-black dark:text-white">
+    <div className="relative flex-1 min-h-0 block w-full max-w-md sm:max-w-lg md:max-w-2xl lg:max-w-4xl mx-auto px-4 sm:px-5 md:px-8 pt-1 pb-12 select-none paper-canvas overflow-y-auto overflow-x-clip scroll-smooth-touch space-y-6 animate-view-enter">
+      {/* 1. Serene Gallery Header (Calm utility bar so An-Nur & Clock lead) */}
+      <header className="flex items-center justify-between gap-4 py-2.5 border-b border-[var(--paper-border)] shrink-0">
+        <div className="flex items-center min-w-0">
+          <h1 className="whitespace-nowrap">
+            <span className="font-brand-calligraphy text-[28px] leading-none text-[var(--paper-ink)] tracking-tight">
               An-Nur
-            </span>
-            <span className="text-neutral-300 dark:text-neutral-700 text-xs font-normal select-none">
-              ·
-            </span>
-            <span
-              dir="rtl"
-              className="font-scheherazade text-[16px] font-bold text-neutral-600 dark:text-neutral-300 leading-none"
-            >
-              النُّور
             </span>
           </h1>
         </div>
 
-        {/* High-Contrast Monochrome Icon Bar */}
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-0.5 shrink-0">
           <button
             onClick={onOpenIslamicCalendar}
-            className="btn-monolith min-h-[40px] px-2.5 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center gap-1 text-[10.5px] font-semibold tabular-nums"
+            className="min-h-[40px] px-2.5 rounded-xl text-[var(--paper-muted)] hover:text-[var(--paper-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] transition-colors flex items-center gap-1.5 text-[11px] font-medium tabular-nums active:scale-95"
             title="Open Islamic Hijri Calendar & Events"
           >
             {ramadanStatus.isRamadanActive ? (
-              <Moon className="w-3.5 h-3.5 stroke-[2]" />
+              <Moon className="w-3.5 h-3.5 stroke-[1.75]" />
             ) : (
-              <Calendar className="w-3.5 h-3.5 stroke-[2]" />
+              <Calendar className="w-3.5 h-3.5 stroke-[1.75]" />
             )}
             <span className="whitespace-nowrap">
               {ramadanStatus.isRamadanActive
@@ -146,53 +161,63 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
           {onOpenNotifications && (
             <button
               onClick={onOpenNotifications}
-              className="btn-monolith min-h-[40px] min-w-[38px] rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-center relative"
+              className="min-h-[40px] min-w-[40px] rounded-xl text-[var(--paper-muted)] hover:text-[var(--paper-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] transition-colors flex items-center justify-center active:scale-95"
               title="Namaz, Hadith, Ayah & Event Push Notifications"
               aria-label="Push Notifications"
             >
-              <Bell className="w-[16px] h-[16px] stroke-[2]" />
+              <Bell className="w-[17px] h-[17px] stroke-[1.75]" />
             </button>
           )}
 
           <button
             onClick={onOpenQibla}
-            className="btn-monolith min-h-[40px] min-w-[38px] rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-center"
+            className="min-h-[40px] min-w-[40px] rounded-xl text-[var(--paper-muted)] hover:text-[var(--paper-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] transition-colors flex items-center justify-center active:scale-95"
             title="Qibla Compass"
             aria-label="Qibla Compass"
           >
-            <Compass className="w-[16px] h-[16px] stroke-[2]" />
+            <Compass className="w-[17px] h-[17px] stroke-[1.75]" />
           </button>
 
           <button
             onClick={onOpenSettings}
-            className="btn-monolith min-h-[40px] min-w-[38px] rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-center"
+            className="min-h-[40px] min-w-[40px] rounded-xl text-[var(--paper-muted)] hover:text-[var(--paper-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] transition-colors flex items-center justify-center active:scale-95"
             title="Settings & Preferences"
             aria-label="Settings"
           >
-            <Settings className="w-[16px] h-[16px] stroke-[2]" />
+            <Settings className="w-[17px] h-[17px] stroke-[1.75]" />
           </button>
         </div>
       </header>
 
-      {/* 2. Compulsory Iman Level & Namaz Clock Centerpiece */}
-      <section className="flex flex-col items-center justify-center pt-1 pb-1">
-        <FluidCircle
-          percent={totalImanPercent}
-          size={344}
-          completedPrayers={completedCount}
-          totalPrayers={5}
-          versesRead={imanBreakdown.versesRead}
-          dhikrCount={imanBreakdown.dhikrCount}
-          hadithsStudied={imanBreakdown.hadithsStudied}
-          prayerStatus={prayerStatus}
-          completedPrayerMap={imanRecord.prayers}
-          isRamadanActive={ramadanStatus.isRamadanActive}
-          ramadanDay={ramadanStatus.ramadanDay}
-          isRamadanPreview={ramadanStatus.isPreviewMode && !ramadanStatus.isActualRamadan}
-          onTap={onOpenImanTracker}
-          onOpenPrayerTimes={onOpenPrayerTimes}
-          onOpenRamadanSanctuary={onOpenRamadanSanctuary}
+      {/* 2. Iman Level & Namaz Horological Centerpiece with Subtle Tonal Halo */}
+      <section className="relative w-full shrink-0 flex flex-col items-center justify-center pt-2 pb-1">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute w-[320px] max-w-full h-[320px] rounded-full opacity-70 dark:opacity-55"
+          style={{
+            background:
+              'radial-gradient(circle, var(--gold-fard-soft) 0%, rgba(120,120,128,0.06) 42%, transparent 72%)',
+          }}
         />
+        <div className="relative z-10 w-full flex justify-center shrink-0">
+          <FluidCircle
+            percent={totalImanPercent}
+            size={344}
+            completedPrayers={completedCount}
+            totalPrayers={5}
+            versesRead={imanBreakdown.versesRead}
+            dhikrCount={imanBreakdown.dhikrCount}
+            hadithsStudied={imanBreakdown.hadithsStudied}
+            prayerStatus={prayerStatus}
+            completedPrayerMap={imanRecord.prayers}
+            isRamadanActive={ramadanStatus.isRamadanActive}
+            ramadanDay={ramadanStatus.ramadanDay}
+            isRamadanPreview={ramadanStatus.isPreviewMode && !ramadanStatus.isActualRamadan}
+            onTap={onOpenImanTracker}
+            onOpenPrayerTimes={onOpenPrayerTimes}
+            onOpenRamadanSanctuary={onOpenRamadanSanctuary}
+          />
+        </div>
       </section>
 
       {/* 2B. Ramadan Exclusive Banner (Visible ONLY in Ramadan or Preview Mode) */}
@@ -200,62 +225,116 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
         <section>
           <button
             onClick={onOpenRamadanSanctuary}
-            className="btn-monolith group w-full p-3.5 rounded-2xl border-[1.5px] border-black dark:border-white bg-black text-white dark:bg-white dark:text-black shadow-[0_4px_14px_rgba(0,0,0,0.2)] dark:shadow-[0_4px_14px_rgba(255,255,255,0.16)] hover:-translate-y-0.5 active:translate-y-[2px] active:scale-[0.985] flex items-center justify-between gap-3 text-left"
+            className="card-elevated group w-full p-4 rounded-2xl border border-[#C59B27]/35 bg-[#151518] text-white dark:bg-[#F5F2EA] dark:text-[#181611] shadow-[0_6px_22px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 flex items-center justify-between gap-3 text-left islamic-lattice-subtle"
             title="Open Ramadan-only Fast, Juz, Ashra & Odd-Night Sanctuary"
           >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-white text-black dark:bg-black dark:text-white flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                <Moon className="w-5 h-5 stroke-[2.1]" />
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-white/12 dark:bg-black/10 flex items-center justify-center shrink-0">
+                <Moon className="w-5 h-5 stroke-[1.75] text-[#E5C158] dark:text-[#8A6A07]" />
               </div>
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] opacity-80">
-                  <span>
-                    Ramadan Day {ramadanStatus.ramadanDay} · Ashra {ramadanStatus.ashra}
-                  </span>
-                  {ramadanStatus.isOddNightLastTen && <span>· ✦ Odd Night</span>}
-                  {ramadanStatus.isPreviewMode && !ramadanStatus.isActualRamadan && (
-                    <span>· Preview</span>
-                  )}
+                <div className="text-[11px] font-medium opacity-75">
+                  Ramadan Day {ramadanStatus.ramadanDay} · Ashra {ramadanStatus.ashra}
+                  {ramadanStatus.isOddNightLastTen && ' · Odd Night'}
+                  {ramadanStatus.isPreviewMode && !ramadanStatus.isActualRamadan && ' · Preview'}
                 </div>
-                <h2 className="text-[14px] font-bold leading-snug truncate">
-                  Ramadan Sanctuary & Fasts
+                <h2 className="text-[15px] font-semibold font-cinzel leading-snug truncate">
+                  Ramadan Sanctuary &amp; Fasts
                 </h2>
                 {ramadanSummary && (
-                  <p className="text-[11px] font-medium opacity-85 truncate tabular-nums">
+                  <p className="text-[11.5px] opacity-80 truncate tabular-nums">
                     {ramadanSummary.fastsKept}/30 Fasts · {ramadanSummary.juzCompleted}/30 Ajza ·{' '}
                     {ramadanSummary.taraweehNights} Taraweeh
                   </p>
                 )}
               </div>
             </div>
-            <ChevronRight className="w-4 h-4 shrink-0 group-hover:translate-x-1 transition-transform" />
+            <ChevronRight className="w-4 h-4 stroke-[1.75] shrink-0 opacity-70 group-hover:translate-x-0.5 transition-transform" />
           </button>
         </section>
       )}
 
-      {/* 3. Open Architectural Salah Schedule Track */}
-      <section className="py-4 border-y-[1.5px] border-black/20 dark:border-white/20 space-y-3">
+      {/* 3. #1 Priority Hero: The Holy Qur'an (Unmistakable Primary Anchor) */}
+      <section>
+        <button
+          onClick={onStartReading}
+          className="card-elevated group relative overflow-hidden w-full h-[88.359375px] p-5 rounded-3xl bg-[#141416] text-white dark:bg-[#F7F4EE] dark:text-[#171512] shadow-[0_12px_32px_rgba(0,0,0,0.14)] dark:shadow-[0_10px_28px_rgba(0,0,0,0.45)] hover:-translate-y-0.5 flex items-center justify-between gap-4 text-left"
+          title="Resume Qur'an reading from your last ayah"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.06] dark:opacity-[0.05] islamic-lattice-subtle"
+          />
+          <div className="relative flex items-center gap-4 min-w-0">
+            <div className="w-13 h-13 rounded-2xl bg-white/10 dark:bg-black/8 border border-white/12 dark:border-black/10 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+              <BookOpen className="w-6 h-6 stroke-[1.75] text-[#E8C96D] dark:text-[#8E6D0E]" />
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <span className="text-[9px] font-medium text-[#E8C96D] dark:text-[#8A690A] block">
+                Primary Reading · Resume
+              </span>
+              <h2 className="text-[15px] font-semibold font-cinzel tracking-tight leading-snug">
+                The Holy Qur’an
+              </h2>
+              <p className="text-[12.5px] font-book-serif opacity-80 truncate tabular-nums">
+                {lastRead.surahName || 'Al-Fatihah'} · Ayah {lastRead.ayahNumber || 1}
+              </p>
+            </div>
+          </div>
+
+          <div className="relative w-9 h-9 rounded-full border border-white/20 dark:border-black/15 flex items-center justify-center shrink-0 group-hover:bg-white/12 dark:group-hover:bg-black/10 group-hover:translate-x-0.5 transition-all duration-200">
+            <ChevronRight className="w-4 h-4 stroke-[1.75]" />
+          </div>
+        </button>
+
+        {onOpenMemorization && (
+          <button
+            type="button"
+            onClick={onOpenMemorization}
+            className="mt-2.5 card-elevated group w-full px-4 py-3.5 rounded-2xl paper-surface border border-[var(--paper-border)] hover:border-[#C59B27]/55 hover:-translate-y-0.5 flex items-center justify-between gap-3 text-left transition-all"
+            title="Memorize Qur'an Surah by Surah with repeated verse recitation & previous-block recall tests"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[var(--gold-fard-soft)] text-[#8C6C10] dark:text-[#E5C158] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                <Repeat className="w-[18px] h-[18px] stroke-[1.85]" />
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-[14.5px] font-semibold font-cinzel tracking-tight leading-snug text-[var(--paper-ink)]">
+                  Memorize Qur’an (Hifz)
+                </h2>
+                <p className="text-[11.5px] text-[var(--paper-muted)] truncate tabular-nums">
+                  {hifzSummary.surahName} · Verses {hifzSummary.fromAyah}–{hifzSummary.toAyah} · {hifzSummary.masteredCount}/{hifzSummary.totalBlocks} blocks
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="w-4 h-4 stroke-[1.75] text-[var(--paper-muted)] group-hover:text-[var(--paper-ink)] group-hover:translate-x-0.5 transition-all shrink-0" />
+          </button>
+        )}
+      </section>
+
+      {/* 3B. Calm Architectural Daily Salah Track */}
+      <section className="py-4 border-y border-[var(--paper-border)] space-y-3.5">
         <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-black dark:text-white tabular-nums tracking-tight">
+          <span className="font-semibold text-[var(--paper-ink)] tabular-nums tracking-tight shrink-0">
             Daily Salah · {completedCount}/5
           </span>
           {onOpenPrayerTimes && (
             <button
               onClick={onOpenPrayerTimes}
-              className="btn-monolith flex items-center gap-1 px-2.5 py-1 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-[11px] font-semibold truncate max-w-[70%] active:scale-95"
+              className="flex items-center gap-1 py-1 px-2 rounded-lg text-[var(--paper-muted)] hover:text-[var(--paper-ink)] hover:bg-black/[0.04] dark:hover:bg-white/[0.06] text-[11px] font-medium truncate max-w-[65%] transition-colors active:scale-95"
               title="Switch school of thought (Hanafi, Shafi'i, Maliki, Hanbali, Ja'fari) or city prayer times"
             >
-              <Clock className="w-3 h-3 shrink-0" />
+              <Clock className="w-3 h-3 stroke-[1.75] shrink-0" />
               <span className="truncate tabular-nums">
-                {prayerStatus.locationName.split(',')[0]} · {activeSchoolLabel} · {prayerStatus.nextPrayer?.name} in{' '}
-                {prayerStatus.timeUntilNext}
+                {prayerStatus.locationName.split(',')[0]} · {activeSchoolLabel} ·{' '}
+                {prayerStatus.nextPrayer?.name} in {prayerStatus.timeUntilNext}
               </span>
-              <ChevronRight className="w-3 h-3 shrink-0" />
+              <ChevronRight className="w-3 h-3 stroke-[1.75] shrink-0" />
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-5 gap-1.5">
+        <div className="grid grid-cols-5 gap-2">
           {prayerStatus.prayers
             .filter((p) => !p.isVoluntary)
             .map((prayer) => {
@@ -269,48 +348,48 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
                   onClick={() => {
                     if (!locked) onTogglePrayer(prayerKey);
                   }}
-                  className={`flex flex-col items-center justify-between min-h-[70px] py-2.5 px-1 rounded-2xl border-[1.5px] text-center ${
+                  className={`flex flex-col items-center justify-between min-h-[72px] py-2.5 px-1 rounded-2xl border text-center transition-all duration-200 ${
                     done
-                      ? 'btn-monolith bg-black text-white border-black dark:bg-white dark:text-black dark:border-white shadow-[0_2px_0_0_rgba(0,0,0,0.4)] dark:shadow-[0_2px_0_0_rgba(255,255,255,0.4)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none'
+                      ? 'bg-[#141416] text-white border-[#141416] dark:bg-[#F5F2EA] dark:text-[#171512] dark:border-[#F5F2EA] shadow-sm active:scale-[0.97]'
                       : locked
                       ? prayer.isNext
-                        ? 'bg-white dark:bg-black border-2 border-black/35 dark:border-white/35 text-black/55 dark:text-white/55 cursor-default'
-                        : 'bg-white dark:bg-black border-black/25 dark:border-white/25 text-black/45 dark:text-white/45 cursor-default'
+                        ? 'bg-[var(--paper-surface)] border-[#C59B27]/55 text-[var(--paper-muted)] cursor-default'
+                        : 'bg-transparent border-[var(--paper-border)] text-[var(--paper-muted)] opacity-60 cursor-default'
                       : prayer.isNext
-                      ? 'btn-monolith bg-white dark:bg-black border-2 border-black dark:border-white text-black dark:text-white shadow-[0_3px_0_0_#000000] dark:shadow-[0_3px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none'
-                      : 'btn-monolith bg-white dark:bg-black border-black/50 dark:border-white/50 text-black dark:text-white hover:border-black dark:hover:border-white shadow-[0_2px_0_0_rgba(0,0,0,0.22)] dark:shadow-[0_2px_0_0_rgba(255,255,255,0.22)] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none'
+                      ? 'bg-[var(--paper-surface)] border-[#C59B27] text-[var(--paper-ink)] shadow-[0_3px_12px_rgba(197,155,39,0.14)] hover:-translate-y-0.5 active:scale-[0.97]'
+                      : 'bg-[var(--paper-surface)] border-[var(--paper-border)] text-[var(--paper-ink)] hover:border-black/25 dark:hover:border-white/25 hover:-translate-y-0.5 active:scale-[0.97]'
                   }`}
                   title={locked ? prayer.name : `Toggle ${prayer.name} prayer`}
                 >
-                  <span className="text-[11px] font-semibold tracking-tight leading-none">
+                  <span className="text-[11px] font-medium tracking-tight leading-none">
                     {prayer.name}
                   </span>
 
                   <div
-                    className={`w-4 h-4 rounded-full flex items-center justify-center border-[1.5px] transition-transform duration-200 ${
+                    className={`w-4 h-4 rounded-full flex items-center justify-center border transition-transform duration-200 ${
                       done
-                        ? 'border-white/60 dark:border-black/50 bg-white/15 dark:bg-black/15 scale-105'
+                        ? 'border-white/40 dark:border-black/30 bg-white/15 dark:bg-black/10'
                         : locked
-                        ? 'border-black/25 dark:border-white/25'
+                        ? 'border-current/25'
                         : prayer.isNext
-                        ? 'border-black dark:border-white'
-                        : 'border-black/45 dark:border-white/45'
+                        ? 'border-[#C59B27] bg-[#C59B27]/12'
+                        : 'border-[var(--paper-border)]'
                     }`}
                   >
                     {done ? (
-                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                      <Check className="w-2.5 h-2.5 stroke-[2.5]" />
                     ) : locked ? (
-                      <Lock className="w-2.5 h-2.5 stroke-[2.2] opacity-65" />
+                      <Lock className="w-2.5 h-2.5 stroke-[1.75] opacity-60" />
                     ) : (
                       prayer.isNext && (
-                        <span className="w-1.5 h-1.5 rounded-full bg-black dark:bg-white animate-pulse" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#C59B27]" />
                       )
                     )}
                   </div>
 
                   <span
-                    className={`text-[10px] tabular-nums font-semibold leading-none ${
-                      done ? 'opacity-90' : locked ? 'opacity-75' : 'text-black/80 dark:text-white/80'
+                    className={`text-[10px] tabular-nums font-medium leading-none ${
+                      done ? 'opacity-85' : 'text-[var(--paper-muted)]'
                     }`}
                   >
                     {prayer.timeString.split(' ')[0]}
@@ -321,110 +400,101 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
         </div>
       </section>
 
-      {/* 4. Three Primary Pillar Buttons: Qur'an Reading -> Islam Learning -> Hadith's Learning */}
-      <section className="space-y-3">
-        {/* 4A. Qur'an Reading (Primary Inverted Monolith) */}
-        <button
-          onClick={onStartReading}
-          className="btn-monolith group w-full min-h-[74px] p-4 rounded-2xl bg-black text-white dark:bg-white dark:text-black border-[1.5px] border-black dark:border-white shadow-[0_6px_18px_rgba(0,0,0,0.18)] dark:shadow-[0_6px_18px_rgba(255,255,255,0.14)] hover:-translate-y-0.5 active:translate-y-[2px] active:scale-[0.985] flex items-center justify-between text-left"
-          title="Resume Qur'an reading from your last ayah"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-white text-black dark:bg-black dark:text-white flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-200">
-              <BookOpen className="w-5 h-5 stroke-[2.1]" />
-            </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] opacity-75 block">
-                Qur’an Reading
-              </span>
-              <h2 className="text-[15.5px] font-bold tracking-tight leading-snug">
-                The Holy Qur’an
-              </h2>
-              <p className="text-xs font-medium opacity-85 truncate tabular-nums">
-                {lastRead.surahName || 'Al-Fatihah'} · Ayah {lastRead.ayahNumber || 1}
-              </p>
-            </div>
-          </div>
-
-          <div className="w-8 h-8 rounded-full border-[1.5px] border-white/45 dark:border-black/40 flex items-center justify-center shrink-0 group-hover:translate-x-1 transition-transform duration-200">
-            <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-          </div>
-        </button>
-
-        {/* 4B. Islam Learning (Main Button 2) */}
-        {onOpenIslamChronicle && (
+      {/* 3C. Perfect Namaz & Wudu Card (Muted Antique Gold Reserved for Compulsory) */}
+      {onOpenSalahEncyclopedia && (
+        <section>
           <button
-            onClick={onOpenIslamChronicle}
-            className="btn-monolith group w-full min-h-[70px] p-4 rounded-2xl bg-white text-black dark:bg-black dark:text-white border-[1.5px] border-black dark:border-white shadow-[0_3px_0_0_#000000] dark:shadow-[0_3px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 text-left"
-            title="24 Chronological Chapters with Qur'an & Sahih Hadith References (100% Offline)"
+            type="button"
+            onClick={onOpenSalahEncyclopedia}
+            className="card-elevated group w-full p-4 rounded-2xl border border-[#C59B27]/45 bg-[#FCF8EC] dark:bg-[#19150B] text-[var(--paper-ink)] shadow-[0_2px_14px_rgba(197,155,39,0.08)] hover:-translate-y-0.5 flex items-center justify-between gap-3.5 text-left"
+            title="Vertical Sahih Hadith Posture Line, Compulsory Gold Wudu & Namaz, and All Prophetic Duas"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center font-bold text-sm tabular-nums shrink-0 group-hover:scale-105 group-hover:rotate-3 transition-transform duration-200">
-                24
+              <div className="w-11 h-11 rounded-xl bg-[#C59B27] text-white dark:text-[#15120A] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                <Sparkles className="w-5 h-5 stroke-[1.75]" />
               </div>
               <div className="min-w-0">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/65 dark:text-white/70 block">
-                  Islam Learning
-                </span>
-                <h2 className="text-[15px] font-bold text-black dark:text-white tracking-tight leading-snug">
-                  Let’s Learn Islam
+                <h2 className="text-[15.5px] font-semibold font-cinzel tracking-tight leading-snug">
+                  Perfect Namaz &amp; Wudu
                 </h2>
-                <p className="text-xs font-medium text-black/75 dark:text-white/75 truncate">
-                  Analytics · Qur’an & Sahih Hadith Facts
+                <p className="text-xs text-[var(--paper-muted)] truncate">
+                  Sahih Posture Line · All Hadith Duas · References
                 </p>
               </div>
             </div>
-
-            <div className="w-8 h-8 rounded-full border-[1.5px] border-black dark:border-white flex items-center justify-center shrink-0 group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black group-hover:translate-x-1 transition-all duration-200">
-              <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-            </div>
+            <ChevronRight className="w-4 h-4 stroke-[1.75] text-[#8C6C10] dark:text-[#E5C158] shrink-0 group-hover:translate-x-0.5 transition-transform duration-200" />
           </button>
-        )}
+        </section>
+      )}
 
-        {/* 4C. Hadith's Learning (Main Button 3) */}
-        <button
-          onClick={onStartHadithJourney}
-          className="btn-monolith group w-full min-h-[70px] p-4 rounded-2xl bg-white text-black dark:bg-black dark:text-white border-[1.5px] border-black dark:border-white shadow-[0_3px_0_0_#000000] dark:shadow-[0_3px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 text-left"
-          title="Learn Sahih Hadiths by Topic & Lessons"
-        >
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className="w-11 h-11 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-200">
-              <BookMarked className="w-5 h-5 stroke-[2.1]" />
+      {/* 4. Learning Pillars (Expands cleanly to 2-column grid on tablets/desktops) */}
+      <section className="space-y-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {onOpenIslamChronicle && (
+            <button
+              onClick={onOpenIslamChronicle}
+              className="card-elevated group w-full p-4 rounded-2xl paper-surface border hover:-translate-y-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-none flex items-center justify-between gap-3 text-left"
+              title="24 Chronological Chapters with Qur'an & Sahih Hadith References (100% Offline)"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-11 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.07] text-[var(--paper-ink)] flex items-center justify-center font-semibold text-sm tabular-nums shrink-0 group-hover:scale-105 transition-transform duration-200">
+                  24
+                </div>
+                <div className="min-w-0">
+                  <span className="text-[11px] font-medium text-[var(--paper-muted)] block">
+                    Islam Learning
+                  </span>
+                  <h2 className="text-[15px] font-semibold font-cinzel tracking-tight leading-snug">
+                    Let’s Learn Islam
+                  </h2>
+                  <p className="text-xs text-[var(--paper-muted)] truncate">
+                    Chapters · Qur’an &amp; Sahih Hadith Facts
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 stroke-[1.75] text-[var(--paper-muted)] shrink-0 group-hover:translate-x-0.5 group-hover:text-[var(--paper-ink)] transition-all duration-200" />
+            </button>
+          )}
+
+          <button
+            onClick={onStartHadithJourney}
+            className="card-elevated group w-full p-4 rounded-2xl paper-surface border hover:-translate-y-0.5 shadow-[0_2px_10px_rgba(0,0,0,0.03)] dark:shadow-none flex items-center justify-between gap-3 text-left"
+            title="Learn Sahih Hadiths by Topic & Lessons"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-xl bg-black/[0.05] dark:bg-white/[0.07] text-[var(--paper-ink)] flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                <BookMarked className="w-5 h-5 stroke-[1.75]" />
+              </div>
+              <div className="min-w-0">
+                <span className="text-[11px] font-medium text-[var(--paper-muted)] block">
+                  Hadith’s Learning
+                </span>
+                <h2 className="text-[15px] font-semibold font-cinzel tracking-tight leading-snug">
+                  Sahih Hadith Journey
+                </h2>
+                <p className="text-xs text-[var(--paper-muted)] truncate">
+                  8 Authentic Topics · Step-by-Step Lessons
+                </p>
+              </div>
             </div>
-            <div className="min-w-0">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-black/65 dark:text-white/70 block">
-                Hadith’s Learning
-              </span>
-              <h2 className="text-[15px] font-bold text-black dark:text-white tracking-tight leading-snug">
-                Sahih Hadith Journey
-              </h2>
-              <p className="text-xs font-medium text-black/75 dark:text-white/75 truncate">
-                8 Authentic Topics · Step-by-Step Lessons
-              </p>
-            </div>
-          </div>
+            <ChevronRight className="w-4 h-4 stroke-[1.75] text-[var(--paper-muted)] shrink-0 group-hover:translate-x-0.5 group-hover:text-[var(--paper-ink)] transition-all duration-200" />
+          </button>
+        </div>
 
-          <div className="w-8 h-8 rounded-full border-[1.5px] border-black dark:border-white flex items-center justify-center shrink-0 group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black group-hover:translate-x-1 transition-all duration-200">
-            <ChevronRight className="w-4 h-4 stroke-[2.2]" />
-          </div>
-        </button>
-
-        {/* Secondary Monochrome Tiles: Recitation, Favorites, 28 Prophets */}
-        <div className="grid grid-cols-3 gap-2 pt-0.5">
+        {/* Secondary Study Tiles */}
+        <div className="grid grid-cols-3 gap-2.5">
           <button
             onClick={onStartRecitation}
-            className="btn-monolith group min-h-[76px] p-3 rounded-2xl bg-white dark:bg-black border-[1.5px] border-black dark:border-white shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none text-left flex flex-col justify-between"
+            className="card-elevated group min-h-[82px] p-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 shadow-[0_2px_8px_rgba(0,0,0,0.025)] dark:shadow-none text-left flex flex-col justify-between"
             title="Immersive Quran audio recitation"
           >
-            <div className="w-7 h-7 rounded-full border-[1.5px] border-black dark:border-white flex items-center justify-center group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors duration-200">
-              <Headphones className="w-3.5 h-3.5 stroke-[2]" />
-            </div>
-            <div className="mt-2">
-              <span className="text-xs font-bold text-black dark:text-white block leading-tight">
+            <Headphones className="w-4 h-4 stroke-[1.75] text-[var(--paper-ink)] opacity-80 group-hover:opacity-100 transition-opacity" />
+            <div>
+              <span className="text-xs font-semibold text-[var(--paper-ink)] block leading-tight">
                 Recitation
               </span>
-              <span className="text-[10px] font-semibold text-black/70 dark:text-white/70 block mt-0.5 truncate">
-                Arabic & Urdu
+              <span className="text-[10.5px] text-[var(--paper-muted)] block mt-0.5 truncate">
+                Arabic &amp; Urdu
               </span>
             </div>
           </button>
@@ -434,17 +504,15 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
               if (onOpenFavoritesTab) onOpenFavoritesTab();
               else if (onOpenFavoritesModal) onOpenFavoritesModal();
             }}
-            className="btn-monolith group min-h-[76px] p-3 rounded-2xl bg-white dark:bg-black border-[1.5px] border-black dark:border-white shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none text-left flex flex-col justify-between"
+            className="card-elevated group min-h-[82px] p-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 shadow-[0_2px_8px_rgba(0,0,0,0.025)] dark:shadow-none text-left flex flex-col justify-between"
             title="Saved & Prophetic Recommended Surahs"
           >
-            <div className="w-7 h-7 rounded-full border-[1.5px] border-black dark:border-white flex items-center justify-center group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors duration-200">
-              <Star className="w-3.5 h-3.5 stroke-[2]" />
-            </div>
-            <div className="mt-2">
-              <span className="text-xs font-bold text-black dark:text-white block leading-tight">
+            <Star className="w-4 h-4 stroke-[1.75] text-[var(--paper-ink)] opacity-80 group-hover:opacity-100 transition-opacity" />
+            <div>
+              <span className="text-xs font-semibold text-[var(--paper-ink)] block leading-tight">
                 Favorites
               </span>
-              <span className="text-[10px] font-semibold text-black/70 dark:text-white/70 block mt-0.5 truncate tabular-nums">
+              <span className="text-[10.5px] text-[var(--paper-muted)] block mt-0.5 truncate tabular-nums">
                 {favCount} Saved
               </span>
             </div>
@@ -453,17 +521,15 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
           {onOpenProphetsTimeline && (
             <button
               onClick={onOpenProphetsTimeline}
-              className="btn-monolith group min-h-[76px] p-3 rounded-2xl bg-white dark:bg-black border-[1.5px] border-black dark:border-white shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none text-left flex flex-col justify-between"
+              className="card-elevated group min-h-[82px] p-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 shadow-[0_2px_8px_rgba(0,0,0,0.025)] dark:shadow-none text-left flex flex-col justify-between"
               title="28 Prophets & Sirah Chronicles"
             >
-              <div className="w-7 h-7 rounded-full border-[1.5px] border-black dark:border-white flex items-center justify-center group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors duration-200">
-                <ScrollText className="w-3.5 h-3.5 stroke-[2]" />
-              </div>
-              <div className="mt-2">
-                <span className="text-xs font-bold text-black dark:text-white block leading-tight">
+              <ScrollText className="w-4 h-4 stroke-[1.75] text-[var(--paper-ink)] opacity-80 group-hover:opacity-100 transition-opacity" />
+              <div>
+                <span className="text-xs font-semibold text-[var(--paper-ink)] block leading-tight">
                   28 Prophets
                 </span>
-                <span className="text-[10px] font-semibold text-black/70 dark:text-white/70 block mt-0.5 truncate">
+                <span className="text-[10.5px] text-[var(--paper-muted)] block mt-0.5 truncate">
                   Sirah Stories
                 </span>
               </div>
@@ -473,40 +539,34 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
       </section>
 
       {/* 5. Daily Practice & Reference Hub */}
-      <section className="space-y-2.5">
+      <section className="space-y-3">
         <div className="flex items-center justify-between px-0.5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-black/75 dark:text-white/75">
+          <span className="text-[11px] font-medium text-[var(--paper-muted)]">
             Daily Practice
           </span>
           {onOpenSacredHub && (
             <button
               onClick={onOpenSacredHub}
-              className="btn-monolith px-2.5 py-1 rounded-full border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black text-xs font-semibold flex items-center gap-0.5 active:scale-95"
+              className="text-xs font-medium text-[var(--paper-ink)] hover:opacity-70 flex items-center gap-0.5 transition-opacity"
               title="Open Adhkar, 99 Names, 40 Rabbana, Tajweed, Hifz & Hijri Calendar"
             >
               <span>All Guides</span>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <ChevronRight className="w-3.5 h-3.5 stroke-[1.75]" />
             </button>
           )}
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2.5">
           {onOpenSmartTasbih && (
             <button
               onClick={onOpenSmartTasbih}
-              className="btn-monolith group min-h-[76px] p-3 rounded-2xl bg-white dark:bg-black border-[1.5px] border-black dark:border-white shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none text-left flex flex-col justify-between"
+              className="card-elevated group min-h-[78px] p-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 text-left flex flex-col justify-between"
               title="Digital Tasbih & Dhikr Counter"
             >
-              <div className="w-7 h-7 rounded-full border-[1.5px] border-black dark:border-white flex items-center justify-center group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors duration-200">
-                <CircleDot className="w-3.5 h-3.5 stroke-[2]" />
-              </div>
-              <div className="mt-2">
-                <span className="text-xs font-bold text-black dark:text-white block leading-tight">
-                  Tasbih
-                </span>
-                <span className="text-[10px] font-semibold text-black/70 dark:text-white/70 block mt-0.5">
-                  Dhikr
-                </span>
+              <CircleDot className="w-4 h-4 stroke-[1.75] opacity-80 group-hover:opacity-100" />
+              <div>
+                <span className="text-xs font-semibold block leading-tight">Tasbih</span>
+                <span className="text-[10.5px] text-[var(--paper-muted)] block mt-0.5">Dhikr</span>
               </div>
             </button>
           )}
@@ -514,19 +574,13 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
           {onOpenKhatmahPlanner && (
             <button
               onClick={onOpenKhatmahPlanner}
-              className="btn-monolith group min-h-[76px] p-3 rounded-2xl bg-white dark:bg-black border-[1.5px] border-black dark:border-white shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none text-left flex flex-col justify-between"
+              className="card-elevated group min-h-[78px] p-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 text-left flex flex-col justify-between"
               title="Personalized Quran Completion Plan"
             >
-              <div className="w-7 h-7 rounded-full border-[1.5px] border-black dark:border-white flex items-center justify-center group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors duration-200">
-                <BookOpen className="w-3.5 h-3.5 stroke-[2]" />
-              </div>
-              <div className="mt-2">
-                <span className="text-xs font-bold text-black dark:text-white block leading-tight">
-                  Khatmah
-                </span>
-                <span className="text-[10px] font-semibold text-black/70 dark:text-white/70 block mt-0.5">
-                  Habit Plan
-                </span>
+              <BookOpen className="w-4 h-4 stroke-[1.75] opacity-80 group-hover:opacity-100" />
+              <div>
+                <span className="text-xs font-semibold block leading-tight">Khatmah</span>
+                <span className="text-[10.5px] text-[var(--paper-muted)] block mt-0.5">Habit Plan</span>
               </div>
             </button>
           )}
@@ -534,142 +588,118 @@ export const AndroidDashboard: React.FC<AndroidDashboardProps> = ({
           {onOpenDailyInspiration && (
             <button
               onClick={onOpenDailyInspiration}
-              className="btn-monolith group min-h-[76px] p-3 rounded-2xl bg-white dark:bg-black border-[1.5px] border-black dark:border-white shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none text-left flex flex-col justify-between"
+              className="card-elevated group min-h-[78px] p-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 text-left flex flex-col justify-between"
               title="Daily Ayah & Hadith Reflection"
             >
-              <div className="w-7 h-7 rounded-full border-[1.5px] border-black dark:border-white flex items-center justify-center group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors duration-200">
-                <Sparkles className="w-3.5 h-3.5 stroke-[2]" />
-              </div>
-              <div className="mt-2">
-                <span className="text-xs font-bold text-black dark:text-white block leading-tight">
-                  Inspire
-                </span>
-                <span className="text-[10px] font-semibold text-black/70 dark:text-white/70 block mt-0.5">
-                  Verses
-                </span>
+              <Sparkles className="w-4 h-4 stroke-[1.75] opacity-80 group-hover:opacity-100" />
+              <div>
+                <span className="text-xs font-semibold block leading-tight">Inspire</span>
+                <span className="text-[10.5px] text-[var(--paper-muted)] block mt-0.5">Verses</span>
               </div>
             </button>
           )}
         </div>
 
-        {onOpenSunnahDay && (
-          <button
-            onClick={onOpenSunnahDay}
-            className="btn-monolith group w-full min-h-[62px] px-4 py-3.5 rounded-2xl border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white shadow-[0_3px_0_0_#000000] dark:shadow-[0_3px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 text-left"
-            title="Follow the 24-Hour Prophetic Sunnah Day with Duas, Favorite Surahs & Sahih Hadiths"
-          >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 relative group-hover:scale-105 transition-transform duration-200">
-                <span
-                  aria-hidden="true"
-                  className="w-[2px] h-5 rounded-full bg-gradient-to-b from-[#B8860B] via-[#F3D578] to-[#B8860B]"
-                />
-                <span
-                  aria-hidden="true"
-                  className="w-2.5 h-2.5 rounded-full bg-[#D4AF37] border border-[#FFF3C4] shadow-[0_0_6px_#D4AF37] absolute"
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-black dark:text-white truncate">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          {onOpenSunnahDay && (
+            <button
+              onClick={onOpenSunnahDay}
+              className="card-elevated group w-full px-4 py-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 flex items-center justify-between gap-3 text-left"
+              title="Follow the 24-Hour Prophetic Sunnah Day with Duas, Favorite Surahs & Sahih Hadiths"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.07] flex items-center justify-center shrink-0 relative">
+                  <span
+                    aria-hidden="true"
+                    className="w-[2px] h-5 rounded-full bg-gradient-to-b from-[#9A7214] via-[#E5C158] to-[#9A7214]"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="w-2 h-2 rounded-full bg-[#C59B27] absolute"
+                  />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold leading-tight truncate">
                     The Prophetic Day
-                  </span>
-                  <span className="text-[10px] font-bold text-[#9A7214] dark:text-[#E5C158] shrink-0">
-                    Golden Sunnah
-                  </span>
+                  </div>
+                  <div className="text-[11px] text-[var(--paper-muted)] truncate mt-0.5">
+                    Golden Sunnah · Duas · Hadiths
+                  </div>
                 </div>
-                <span className="text-[10.5px] font-semibold text-black/70 dark:text-white/70 block truncate mt-0.5">
-                  Live Daily Routine · Duas · Favorite Surahs · Hadiths
-                </span>
               </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-black dark:text-white shrink-0 group-hover:translate-x-1 transition-transform duration-200" />
-          </button>
-        )}
+              <ChevronRight className="w-4 h-4 stroke-[1.75] text-[var(--paper-muted)] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          )}
 
-        {onOpenRevelationTimeline && (
-          <button
-            onClick={onOpenRevelationTimeline}
-            className="btn-monolith group w-full min-h-[62px] px-4 py-3.5 rounded-2xl border-[1.5px] border-[#C59B27] bg-gradient-to-r from-[#FFFDF7] via-white to-[#FFF9E8] dark:from-[#161205] dark:via-black dark:to-[#120E04] text-black dark:text-white shadow-[0_3px_0_0_#C59B27] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 text-left"
-            title="Walk the Chronological Golden Thread of How Every Qur'anic Verse Came Down"
-          >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#D4AF37] text-black flex items-center justify-center shrink-0 relative group-hover:scale-105 transition-transform duration-200 shadow-[0_0_10px_rgba(212,175,55,0.45)]">
-                <Sparkles className="w-4 h-4 stroke-[2.2]" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-black dark:text-white truncate">
+          {onOpenRevelationTimeline && (
+            <button
+              onClick={onOpenRevelationTimeline}
+              className="card-elevated group w-full px-4 py-3.5 rounded-2xl border border-[#C59B27]/35 bg-[#FCF9F0] dark:bg-[#17130A] hover:-translate-y-0.5 flex items-center justify-between gap-3 text-left"
+              title="Walk the Chronological Golden Thread of How Every Qur'anic Verse Came Down"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-[#C59B27]/15 text-[#8C6C10] dark:text-[#E5C158] flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4 stroke-[1.75]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold leading-tight truncate">
                     Chronological Revelation
-                  </span>
-                  <span className="text-[10px] font-bold text-[#9A7214] dark:text-[#E5C158] shrink-0">
-                    Golden Thread
-                  </span>
+                  </div>
+                  <div className="text-[11px] text-[var(--paper-muted)] truncate mt-0.5">
+                    Golden Thread · First Verse (96:1) to Last
+                  </div>
                 </div>
-                <span className="text-[10.5px] font-semibold text-black/70 dark:text-white/70 block truncate mt-0.5">
-                  First Verse (96:1) to Last · Why Revealed · Hadith &amp; Tafsir
-                </span>
               </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-[#9A7214] dark:text-[#E5C158] shrink-0 group-hover:translate-x-1 transition-transform duration-200" />
-          </button>
-        )}
+              <ChevronRight className="w-4 h-4 stroke-[1.75] text-[#8C6C10] dark:text-[#E5C158] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          )}
 
-        {onOpenPropheticFavorites && (
-          <button
-            onClick={onOpenPropheticFavorites}
-            className="btn-monolith group w-full min-h-[62px] px-4 py-3.5 rounded-2xl border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white shadow-[0_3px_0_0_#000000] dark:shadow-[0_3px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 text-left"
-            title="Every Beloved Food, Scent, Possessions & Tiny Habit of Prophet Muhammad ﷺ and 15 Noble Prophets"
-          >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
-                <Heart className="w-4 h-4 stroke-[2.2] text-[#D4AF37]" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-black dark:text-white truncate">
+          {onOpenPropheticFavorites && (
+            <button
+              onClick={onOpenPropheticFavorites}
+              className="card-elevated group w-full px-4 py-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 flex items-center justify-between gap-3 text-left"
+              title="Every Beloved Food, Scent, Possessions & Tiny Habit of Prophet Muhammad ﷺ and 15 Noble Prophets"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.07] flex items-center justify-center shrink-0">
+                  <Heart className="w-4 h-4 stroke-[1.75] text-[#C59B27]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold leading-tight truncate">
                     Prophets’ Favorite Things
-                  </span>
-                  <span className="text-[10px] font-bold text-[#9A7214] dark:text-[#E5C158] shrink-0">
-                    ﷺ &amp; 15 Prophets
-                  </span>
+                  </div>
+                  <div className="text-[11px] text-[var(--paper-muted)] truncate mt-0.5">
+                    Foods · Scents · Tiny Habits · 15 Prophets
+                  </div>
                 </div>
-                <span className="text-[10.5px] font-semibold text-black/70 dark:text-white/70 block truncate mt-0.5">
-                  Foods · Scents · Clothes · Tiny Habits · Sahih Sources
-                </span>
               </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-black dark:text-white shrink-0 group-hover:translate-x-1 transition-transform duration-200" />
-          </button>
-        )}
+              <ChevronRight className="w-4 h-4 stroke-[1.75] text-[var(--paper-muted)] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          )}
 
-        {onOpenSacredHub && (
-          <button
-            onClick={onOpenSacredHub}
-            className="btn-monolith group w-full min-h-[56px] px-4 py-3 rounded-2xl border-[1.5px] border-black dark:border-white bg-white dark:bg-black text-black dark:text-white shadow-[0_2px_0_0_#000000] dark:shadow-[0_2px_0_0_#ffffff] hover:-translate-y-0.5 active:translate-y-[2px] active:shadow-none flex items-center justify-between gap-3 text-left"
-            title="Open Companions & Study Hub"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-black text-white dark:bg-white dark:text-black flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
-                <Layers className="w-4 h-4 stroke-[2]" />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-black dark:text-white block truncate">
-                    Companions &amp; Guides Hub
-                  </span>
-                  <span className="text-[10px] font-bold text-[#9A7214] dark:text-[#E5C158] shrink-0">
-                    13 Studios
-                  </span>
+          {onOpenSacredHub && (
+            <button
+              onClick={onOpenSacredHub}
+              className="card-elevated group w-full px-4 py-3.5 rounded-2xl paper-surface border hover:-translate-y-0.5 flex items-center justify-between gap-3 text-left"
+              title="Open Companions & Study Hub"
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-black/[0.05] dark:bg-white/[0.07] flex items-center justify-center shrink-0">
+                  <Layers className="w-4 h-4 stroke-[1.75]" />
                 </div>
-                <span className="text-[10.5px] font-semibold text-black/70 dark:text-white/70 block truncate">
-                  Wudu/Salah · Makharij · Atlas · Zakah · Heart Rescue · Adhkar
-                </span>
+                <div className="min-w-0">
+                  <div className="text-[13px] font-semibold leading-tight truncate">
+                    Companions &amp; Guides Hub
+                  </div>
+                  <div className="text-[11px] text-[var(--paper-muted)] truncate mt-0.5">
+                    13 Studios · Adhkar · Atlas · Zakah · Makharij
+                  </div>
+                </div>
               </div>
-            </div>
-            <ChevronRight className="w-4 h-4 text-black dark:text-white shrink-0 group-hover:translate-x-1 transition-transform duration-200" />
-          </button>
-        )}
+              <ChevronRight className="w-4 h-4 stroke-[1.75] text-[var(--paper-muted)] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          )}
+        </div>
       </section>
     </div>
   );

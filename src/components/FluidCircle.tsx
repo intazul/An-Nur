@@ -308,13 +308,13 @@ export const FluidCircle: React.FC<FluidCircleProps> = ({
     <div className="flex flex-col items-center w-full select-none">
       {/* Main Horological Clock & Namaz Orbit Container */}
       <div
-        className="relative w-full aspect-square flex items-center justify-center"
-        style={{ maxWidth: size }}
+        className="relative aspect-square flex items-center justify-center mx-auto shrink-0"
+        style={{ width: `min(100%, ${size}px)`, maxWidth: size }}
       >
         {/* Outer SVG Horological Assembly */}
         <svg
           viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}
-          className="w-full h-full overflow-visible"
+          className="w-full h-full block"
         >
           {/* 1. Slowly Counter-Rotating Sacred Geometric Rub-el-Hizb Filigree */}
           <g
@@ -386,26 +386,35 @@ export const FluidCircle: React.FC<FluidCircleProps> = ({
             r={IMAN_RING_RADIUS}
             fill="none"
             stroke="currentColor"
-            strokeWidth="1.25"
-            className="text-neutral-200 dark:text-neutral-800 pointer-events-none"
+            strokeWidth="2.4"
+            className="text-black/15 dark:text-white/20 pointer-events-none"
           />
-          {displayPercent > 0 && (
-            <g className="pointer-events-none text-black dark:text-white">
+          {displayPercent > 0 ? (
+            <g className="pointer-events-none" style={{ color: 'var(--gold-fard)' }}>
               <circle
                 cx={CX}
                 cy={CY}
                 r={IMAN_RING_RADIUS}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="2.4"
+                strokeWidth="3.2"
                 strokeDasharray={imanCircumference}
                 strokeDashoffset={imanDashOffset}
                 strokeLinecap="round"
                 transform={`rotate(-90 ${CX} ${CY})`}
                 className="transition-all duration-700 ease-out"
               />
-              <circle cx={imanTip.x} cy={imanTip.y} r="3" fill="currentColor" />
+              <circle cx={imanTip.x} cy={imanTip.y} r="3.4" fill="currentColor" />
             </g>
+          ) : (
+            <circle
+              cx={CX}
+              cy={CY - IMAN_RING_RADIUS}
+              r="3"
+              fill="currentColor"
+              className="pointer-events-none"
+              style={{ color: 'var(--gold-fard)' }}
+            />
           )}
 
           {/* 5. Outer 5-Namaz Time Cycle Track & Active Window Arc */}
@@ -415,8 +424,8 @@ export const FluidCircle: React.FC<FluidCircleProps> = ({
             r={NAMAZ_TRACK_RADIUS}
             fill="none"
             stroke="currentColor"
-            strokeWidth="1"
-            className="text-neutral-200 dark:text-neutral-800 pointer-events-none"
+            strokeWidth="1.8"
+            className="text-black/18 dark:text-white/22 pointer-events-none"
           />
 
           {/* Remaining path toward next Namaz (subtle dashed guide) */}
@@ -425,9 +434,9 @@ export const FluidCircle: React.FC<FluidCircleProps> = ({
               d={windowRemainingArc}
               fill="none"
               stroke="currentColor"
-              strokeWidth="1.5"
+              strokeWidth="1.8"
               strokeDasharray="2.5 3.5"
-              className="text-neutral-400 dark:text-neutral-600 pointer-events-none"
+              className="text-black/38 dark:text-white/42 pointer-events-none"
             />
           )}
 
@@ -437,7 +446,7 @@ export const FluidCircle: React.FC<FluidCircleProps> = ({
               d={windowElapsedArc}
               fill="none"
               stroke="currentColor"
-              strokeWidth="3"
+              strokeWidth="3.2"
               strokeLinecap="round"
               className="text-black dark:text-white pointer-events-none"
             />

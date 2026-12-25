@@ -47,6 +47,7 @@ import type { WorshipSuiteTab } from './WorshipToolsSuiteView';
 import type { QuranMasteryTab } from './QuranMasterySuiteView';
 import type { SeerahAtlasTab } from './SeerahAtlasSuiteView';
 import type { LifeToolsTab } from './LifeToolsSuiteView';
+import { HighlightedText, HighlightedArabicText } from './HighlightedText';
 
 export type SacredHubTab =
   | 'hub'
@@ -828,20 +829,20 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                       dir="rtl"
                       className="font-quran text-right text-[22px] sm:text-2xl leading-[2.2] font-bold text-black dark:text-white [letter-spacing:0]"
                     >
-                      {dua.arabic}
+                      <HighlightedArabicText text={dua.arabic} />
                     </p>
                     <p className="text-xs font-semibold italic text-[#8A6510] dark:text-[#E5C158] leading-relaxed">
                       {dua.transliteration}
                     </p>
                     <p className="text-[13px] font-book-serif text-neutral-900 dark:text-neutral-100 leading-relaxed">
-                      {dua.english}
+                      <HighlightedText text={dua.english} />
                     </p>
                   </div>
 
                   {dua.note && (
                     <p className="text-[11.5px] text-neutral-700 dark:text-neutral-300 leading-relaxed px-1">
                       <strong className="font-bold text-black dark:text-white">Benefit: </strong>
-                      {dua.note}
+                      <HighlightedText text={dua.note} />
                     </p>
                   )}
                 </article>
@@ -922,7 +923,7 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                 className="font-scheherazade text-right text-2xl sm:text-[26px] leading-[2.2] font-bold text-black dark:text-white [letter-spacing:0]"
                 dir="rtl"
               >
-                {currentDhikr.arabic}
+                <HighlightedArabicText text={currentDhikr.arabic} />
               </p>
 
               <p className="text-xs font-medium text-[#8A6510] dark:text-[#E5C158] italic leading-relaxed">
@@ -930,11 +931,12 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
               </p>
 
               <p className="text-[13.5px] font-book-serif text-neutral-900 dark:text-neutral-100 leading-relaxed">
-                {currentDhikr.english}
+                <HighlightedText text={currentDhikr.english} />
               </p>
 
               <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 text-xs text-neutral-900 dark:text-neutral-100">
-                <strong className="font-bold">Authentic Virtue:</strong> {currentDhikr.virtue}
+                <strong className="font-bold">Authentic Virtue:</strong>{' '}
+                <HighlightedText text={currentDhikr.virtue} />
               </div>
             </div>
 
@@ -1044,13 +1046,13 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                   className="font-quran text-right text-xl sm:text-2xl leading-[2.2] font-bold text-black dark:text-white [letter-spacing:0]"
                   dir="rtl"
                 >
-                  {dua.arabic}
+                  <HighlightedArabicText text={dua.arabic} />
                 </p>
                 <p className="text-xs font-semibold italic text-[#8A6510] dark:text-[#E5C158]">
                   {dua.transliteration}
                 </p>
                 <p className="text-[13px] font-book-serif text-neutral-900 dark:text-neutral-100 leading-relaxed">
-                  {dua.english}
+                  <HighlightedText text={dua.english} />
                 </p>
               </div>
             ))}
@@ -1097,7 +1099,7 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                       </span>
                     </div>
                     <p className="text-xs text-neutral-800 dark:text-neutral-200 leading-snug mt-0.5">
-                      {name.meaning}
+                      <HighlightedText text={name.meaning} />
                     </p>
                   </div>
                 </div>
@@ -1116,8 +1118,8 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
       {/* TAB 4: TAJWEED & WAQF TEACHER */}
       {activeTab === 'tajweed' && (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden animate-view-enter">
-          <div className="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 overflow-x-auto scrollbar-none shrink-0 bg-neutral-50 dark:bg-neutral-950">
-            <div className="flex items-center gap-1.5 min-w-max">
+          <div className="px-3 py-2 border-b border-neutral-200 dark:border-neutral-800 shrink-0 bg-neutral-50 dark:bg-neutral-950">
+            <div className="flex flex-wrap items-center gap-1.5">
               {[
                 'All',
                 'Noon & Tanween',
@@ -1128,7 +1130,7 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                 <button
                   key={cat}
                   onClick={() => setTajweedFilter(cat)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] font-bold border whitespace-nowrap ${
+                  className={`min-h-[36px] px-3 py-1.5 rounded-xl text-[11px] font-bold border ${
                     tajweedFilter === cat
                       ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                       : 'bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700'
@@ -1160,7 +1162,7 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                 </div>
 
                 <p className="text-xs text-neutral-900 dark:text-neutral-100 leading-relaxed">
-                  {rule.howToRecite}
+                  <HighlightedText text={rule.howToRecite} />
                 </p>
 
                 <div className="p-3 rounded-2xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-2">
@@ -1171,7 +1173,7 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                     className="font-quran text-right text-xl leading-[2.1] font-bold text-black dark:text-white [letter-spacing:0]"
                     dir="rtl"
                   >
-                    {rule.exampleArabic}
+                    <HighlightedArabicText text={rule.exampleArabic} />
                   </p>
                   <div className="flex items-center gap-2 pt-1">
                     <button
@@ -1199,13 +1201,13 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
       {/* TAB 5: LIFE-SITUATIONS TOPIC FINDER */}
       {activeTab === 'topics' && (
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden animate-view-enter">
-          <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 shrink-0 overflow-x-auto scrollbar-none bg-neutral-50 dark:bg-neutral-950">
-            <div className="flex items-center gap-1.5 min-w-max">
+          <div className="p-3 border-b border-neutral-200 dark:border-neutral-800 shrink-0 bg-neutral-50 dark:bg-neutral-950">
+            <div className="flex flex-wrap items-center gap-1.5">
               {LIFE_TOPICS.map((topic) => (
                 <button
                   key={topic.id}
                   onClick={() => setSelectedTopicId(topic.id)}
-                  className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] font-bold border transition-all whitespace-nowrap ${
+                  className={`min-h-[36px] px-2.5 py-1.5 rounded-xl text-[11px] font-bold border transition-all ${
                     selectedTopic.id === topic.id
                       ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                       : 'bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700'
@@ -1253,10 +1255,10 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                   className="font-quran text-right text-xl sm:text-2xl leading-[2.2] font-bold text-black dark:text-white [letter-spacing:0]"
                   dir="rtl"
                 >
-                  {v.arabic}
+                  <HighlightedArabicText text={v.arabic} />
                 </p>
                 <p className="text-[13px] font-book-serif text-neutral-900 dark:text-neutral-100 leading-relaxed">
-                  {v.english}
+                  <HighlightedText text={v.english} />
                 </p>
               </div>
             ))}
@@ -1267,7 +1269,7 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
                 <span>{selectedTopic.hadith.source}</span>
               </div>
               <p className="text-xs font-serif italic text-black dark:text-white leading-relaxed">
-                “{selectedTopic.hadith.text}”
+                “<HighlightedText text={selectedTopic.hadith.text} />”
               </p>
             </div>
           </div>
@@ -1316,12 +1318,12 @@ export const SacredCompanionsView: React.FC<SacredCompanionsViewProps> = ({
               />
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+            <div className="flex flex-wrap items-center gap-1.5">
               {(['all', 'review_due', 'learning', 'mastered', 'new'] as const).map((st) => (
                 <button
                   key={st}
                   onClick={() => setHifzFilter(st)}
-                  className={`min-h-[34px] px-2.5 py-1 rounded-lg text-[10.5px] font-bold border whitespace-nowrap ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-lg text-[10.5px] font-bold border ${
                     hifzFilter === st
                       ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                       : 'bg-white dark:bg-neutral-900 text-neutral-800 dark:text-neutral-200 border-neutral-300 dark:border-neutral-700'

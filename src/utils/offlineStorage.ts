@@ -377,12 +377,19 @@ function clearLegacySurahFromLocalStorage(surahNumber: number): void {
   }
 }
 
+let audioRateLimitCooldownUntil = 0;
+
+export function isAudioDownloadRateLimited(): boolean {
+  return Date.now() < audioRateLimitCooldownUntil;
+}
+
 /**
  * Fetches and caches a single audio URL using CORS so cached Blob playback works offline
- * and through Web Audio API clarity filters. Skips if already cached.
+ * and through Web Audio API clarity filters. Skips if already cached or rate-limited.
  */
 export async function cacheAudioUrl(url: string): Promise<boolean> {
   if (typeof window === 'undefined' || !('caches' in window)) return false;
+  if (isAudioDownloadRateLimited()) return false;
   try {
     const cache = await caches.open(AUDIO_CACHE_NAME);
     const existing = await cache.match(url);
@@ -392,6 +399,12 @@ export async function cacheAudioUrl(url: string): Promise<boolean> {
     }
 
     const response = await fetch(url, { mode: 'cors', credentials: 'omit' });
+    if (response.status === 429 || response.status === 503) {
+      const retryAfter = Number(response.headers.get('retry-after'));
+      const waitMs = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 30000;
+      audioRateLimitCooldownUntil = Date.now() + Math.min(waitMs, 120000);
+      return false;
+    }
     if (!response.ok) return false;
     await cache.put(url, response);
     cachedAudioUrlSet.add(url);
@@ -1078,10 +1091,11 @@ export async function cacheSurahArabicAndUrduAudio(
   arabicReciterId: string = 'alafasy',
   urduReciterId: string = 'shamshad',
   signal?: AbortSignal,
-  concurrency: number = 4
+  concurrency: number = 2
 ): Promise<boolean> {
   if (typeof window === 'undefined' || !('caches' in window)) return false;
   if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
+  if (isAudioDownloadRateLimited()) return false;
 
   if (!audioCacheWarmed) {
     await warmAudioCacheIndex();
@@ -1100,10 +1114,13 @@ export async function cacheSurahArabicAndUrduAudio(
   if (uncachedUrls.length === 0) return true;
 
   for (let i = 0; i < uncachedUrls.length; i += concurrency) {
-    if (signal?.aborted) return false;
+    if (signal?.aborted || isAudioDownloadRateLimited()) return false;
     if (typeof navigator !== 'undefined' && !navigator.onLine) return false;
     const chunk = uncachedUrls.slice(i, i + concurrency);
     await Promise.all(chunk.map((u) => cacheAudioUrl(u)));
+    if (i + concurrency < uncachedUrls.length) {
+      await new Promise((r) => setTimeout(r, 120));
+    }
   }
 
   return uncachedUrls.every((u) => cachedAudioUrlSet.has(u));
@@ -1119,7 +1136,7 @@ export async function downloadAllArabicAndUrduOffline(
   urduReciterId: string = 'shamshad',
   onProgress?: (info: RecitationAudioSyncProgress) => void,
   signal?: AbortSignal,
-  concurrency: number = 6
+  concurrency: number = 2
 ): Promise<RecitationAudioSyncProgress> {
   if (!audioCacheWarmed) {
     await warmAudioCacheIndex();
@@ -1139,7 +1156,7 @@ export async function downloadAllArabicAndUrduOffline(
   if (initial.isComplete) return initial;
 
   for (const surahNum of orderedNumbers) {
-    if (signal?.aborted) break;
+    if (signal?.aborted || isAudioDownloadRateLimited()) break;
     if (typeof navigator !== 'undefined' && !navigator.onLine) break;
     const meta = ALL_SURAHS.find((s) => s.number === surahNum);
     if (!meta) continue;
@@ -1235,3 +1252,103 @@ export function ensureBackgroundRecitationSync(
 
   return backgroundRecitationSyncPromise;
 }
+
+export interface SurahAudioCacheStatus {
+  cached: number;
+  total: number;
+  isComplete: boolean;
+}
+
+/**
+ * Checks local CacheStorage (no network) to report how many ayah MP3s for a Surah + Arabic reciter
+ * are already available completely offline.
+ */
+export async function getSurahReciterAudioCacheStatus(
+  surahNumber: number,
+  totalAyahs: number,
+  reciterId: string = 'husary_muallim'
+): Promise<SurahAudioCacheStatus> {
+  const safeTotal = Math.max(1, totalAyahs);
+  if (typeof window === 'undefined' || !('caches' in window)) {
+    return { cached: 0, total: safeTotal, isComplete: false };
+  }
+  try {
+    const { getAyahAudioUrlForLanguage } = await import('../data/reciters');
+    const cache = await caches.open(AUDIO_CACHE_NAME);
+    let cached = 0;
+    for (let a = 1; a <= safeTotal; a++) {
+      const url = getAyahAudioUrlForLanguage(surahNumber, a, 'ar', reciterId);
+      if (cachedAudioUrlSet.has(url)) {
+        cached += 1;
+        continue;
+      }
+      const match = await cache.match(url);
+      if (match) {
+        cachedAudioUrlSet.add(url);
+        cached += 1;
+      }
+    }
+    return { cached, total: safeTotal, isComplete: cached >= safeTotal };
+  } catch {
+    return { cached: 0, total: safeTotal, isComplete: false };
+  }
+}
+
+/**
+ * Downloads and caches a single Arabic reciter's MP3 files for a Surah into the shared
+ * CacheStorage bucket (`annur-quran-audio-v1`) so Memorization, Reading, and Recitation
+ * all share the exact same offline audio files.
+ */
+export async function cacheSurahHifzAudio(
+  surahNumber: number,
+  totalAyahs: number,
+  reciterId: string = 'husary_muallim',
+  onProgress?: (cached: number, total: number) => void,
+  signal?: AbortSignal
+): Promise<SurahAudioCacheStatus> {
+  const safeTotal = Math.max(1, totalAyahs);
+  if (typeof window === 'undefined' || !('caches' in window)) {
+    return { cached: 0, total: safeTotal, isComplete: false };
+  }
+
+  const { getAyahAudioUrlForLanguage } = await import('../data/reciters');
+  const cache = await caches.open(AUDIO_CACHE_NAME);
+  let cachedCount = 0;
+  const missingUrls: string[] = [];
+
+  for (let a = 1; a <= safeTotal; a++) {
+    const url = getAyahAudioUrlForLanguage(surahNumber, a, 'ar', reciterId);
+    const match = await cache.match(url);
+    if (match) {
+      cachedAudioUrlSet.add(url);
+      cachedCount += 1;
+    } else {
+      missingUrls.push(url);
+    }
+  }
+
+  onProgress?.(cachedCount, safeTotal);
+
+  if (missingUrls.length === 0 || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+    return { cached: cachedCount, total: safeTotal, isComplete: cachedCount >= safeTotal };
+  }
+
+  const CONCURRENCY = 2;
+  for (let i = 0; i < missingUrls.length; i += CONCURRENCY) {
+    if (signal?.aborted || isAudioDownloadRateLimited()) break;
+    const chunk = missingUrls.slice(i, i + CONCURRENCY);
+    const results = await Promise.all(chunk.map((u) => cacheAudioUrl(u)));
+    cachedCount += results.filter(Boolean).length;
+    onProgress?.(Math.min(safeTotal, cachedCount), safeTotal);
+    if (i + CONCURRENCY < missingUrls.length) {
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  }
+
+  return {
+    cached: Math.min(safeTotal, cachedCount),
+    total: safeTotal,
+    isComplete: cachedCount >= safeTotal,
+  };
+}
+

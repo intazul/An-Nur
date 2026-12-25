@@ -4,13 +4,60 @@
 
 @theme {
   --font-sans: 'Fira Sans', 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-  --font-serif: 'Fira Sans', 'Source Sans 3', system-ui, sans-serif;
-  --font-display: 'Fira Sans', 'Source Sans 3', system-ui, sans-serif;
+  --font-serif: 'Lora', Georgia, 'Times New Roman', serif;
+  --font-display: 'Cormorant Garamond', 'Lora', Georgia, serif;
+}
+
+:root {
+  --paper-bg: #fafafa;
+  --paper-surface: #ffffff;
+  --paper-subtle: #f3f3f4;
+  --paper-ink: #141414;
+  --paper-muted: #52525b;
+  --paper-border: rgba(20, 20, 20, 0.1);
+  --gold-fard: #c59b27;
+  --gold-fard-soft: rgba(197, 155, 39, 0.12);
+}
+
+:root[data-paper-theme='ivory'] {
+  --paper-bg: #f6f1e5;
+  --paper-surface: #fcf9f2;
+  --paper-subtle: #eee7d7;
+  --paper-ink: #241f16;
+  --paper-muted: #5f5646;
+  --paper-border: rgba(36, 31, 22, 0.12);
+}
+
+.dark {
+  --paper-bg: #0d0d0f;
+  --paper-surface: #151518;
+  --paper-subtle: #1e1e23;
+  --paper-ink: #f4f4f5;
+  --paper-muted: #a1a1aa;
+  --paper-border: rgba(255, 255, 255, 0.12);
+  --gold-fard: #d4af37;
+  --gold-fard-soft: rgba(212, 175, 55, 0.16);
+}
+
+.dark[data-paper-theme='midnight'] {
+  --paper-bg: #000000;
+  --paper-surface: #0a0a0c;
+  --paper-subtle: #141417;
+  --paper-ink: #ffffff;
+  --paper-muted: #a8a8b3;
+  --paper-border: rgba(255, 255, 255, 0.14);
 }
 
 @layer base {
   html,
   body,
+  #root {
+    background-color: var(--paper-bg);
+    color: var(--paper-ink);
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
   button,
   input,
   select,
@@ -19,6 +66,14 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition: background-color 240ms ease, color 240ms ease;
   }
 
   h1,
@@ -42,6 +97,23 @@
     font-family: 'Scheherazade New', 'Amiri Quran', serif;
   }
 
+  .font-indopak {
+    font-family: 'Lateef', 'Noto Naskh Arabic', 'Scheherazade New', serif;
+    letter-spacing: 0;
+    word-spacing: 0.1em;
+  }
+
+  :root[data-arabic-font='scheherazade'] .font-quran {
+    font-family: 'Scheherazade New', 'Amiri Quran', serif;
+    letter-spacing: 0.01em;
+  }
+
+  :root[data-arabic-font='indopak'] .font-quran {
+    font-family: 'Lateef', 'Noto Naskh Arabic', 'Scheherazade New', serif;
+    letter-spacing: 0;
+    word-spacing: 0.1em;
+  }
+
   .font-urdu {
     font-family: 'Noto Nastaliq Urdu', serif;
     line-height: 2.1;
@@ -53,13 +125,13 @@
   }
 
   .font-cinzel {
-    font-family: var(--font-sans);
+    font-family: var(--font-serif);
     font-weight: 600;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.015em;
   }
 
   .font-display-serif {
-    font-family: var(--font-sans);
+    font-family: var(--font-display);
     font-weight: 600;
     letter-spacing: -0.015em;
   }
@@ -69,16 +141,42 @@
   }
 
   .font-book-serif {
-    font-family: var(--font-sans);
-    font-weight: 600;
-    letter-spacing: -0.005em;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.003em;
+    line-height: 1.78;
+  }
+
+  :is(.dark) .font-book-serif {
+    letter-spacing: 0.008em;
   }
 
   .font-brand-calligraphy {
     font-family: 'Cormorant Garamond', 'Amiri', Georgia, serif;
     font-style: italic;
     font-weight: 700;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
+  }
+
+  .paper-canvas {
+    background-color: var(--paper-bg);
+    color: var(--paper-ink);
+  }
+
+  .paper-surface {
+    background-color: var(--paper-surface);
+    color: var(--paper-ink);
+    border-color: var(--paper-border);
+  }
+
+  .islamic-lattice-subtle {
+    background-image: url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23000000' stroke-opacity='0.032' stroke-width='0.9'%3E%3Cpath d='M22 4l4.5 13.5L40 22l-13.5 4.5L22 40l-4.5-13.5L4 22l13.5-4.5z'/%3E%3Crect x='13' y='13' width='18' height='18' transform='rotate(45 22 22)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 44px 44px;
+  }
+
+  :is(.dark) .islamic-lattice-subtle {
+    background-image: url("data:image/svg+xml,%3Csvg width='44' height='44' viewBox='0 0 44 44' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.04' stroke-width='0.9'%3E%3Cpath d='M22 4l4.5 13.5L40 22l-13.5 4.5L22 40l-4.5-13.5L4 22l13.5-4.5z'/%3E%3Crect x='13' y='13' width='18' height='18' transform='rotate(45 22 22)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 44px 44px;
   }
 
   @keyframes clockOrbitSlow {
@@ -174,11 +272,11 @@
   .font-arabic-clean {
     text-shadow: none !important;
     filter: none !important;
-    color: #000000;
+    color: var(--paper-ink);
   }
 
   :is(.dark) .font-arabic-clean {
-    color: #ffffff;
+    color: var(--paper-ink);
   }
 
   /* Physical Mushaf Page Flip 3D Turn Animations */
@@ -361,8 +459,107 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  /* Smooth Accordion Reveal (Q&A & Legend) */
+  .accordion-grid {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 260ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease;
+    opacity: 0;
+  }
+  .accordion-grid[data-open='true'] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .accordion-inner {
+    overflow: hidden;
+  }
+
+  /* Calm Loading Skeleton Shimmer */
+  @keyframes skeletonShimmer {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(100%);
+    }
+  }
+  .skeleton-shimmer {
+    position: relative;
+    overflow: hidden;
+    background-color: rgba(120, 120, 128, 0.14);
+  }
+  .skeleton-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+    animation: skeletonShimmer 1.35s ease-in-out infinite;
+  }
+  :is(.dark) .skeleton-shimmer::after {
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.08), transparent);
+  }
+
+  /* Word Long-Press Progress Fill Underline */
+  @keyframes wordHoldFill {
+    0% {
+      transform: scaleX(0);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+  }
+  .word-hold-bar {
+    position: relative;
+  }
+  .word-hold-bar::after {
+    content: '';
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    bottom: 2px;
+    height: 2.5px;
+    border-radius: 9999px;
+    background-color: var(--gold-fard);
+    transform-origin: right center;
+    animation: wordHoldFill 420ms linear forwards;
+    pointer-events: none;
+  }
+
+  /* 3-Bar Audio Equalizer for Pronunciation Toast */
+  @keyframes eqBounce {
+    0%, 100% {
+      transform: scaleY(0.35);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+  }
+  .eq-bar {
+    width: 3px;
+    height: 16px;
+    border-radius: 9999px;
+    background-color: currentColor;
+    transform-origin: bottom center;
+  }
+  .eq-bar-playing-1 {
+    animation: eqBounce 0.68s ease-in-out infinite;
+  }
+  .eq-bar-playing-2 {
+    animation: eqBounce 0.56s ease-in-out 0.14s infinite;
+  }
+  .eq-bar-playing-3 {
+    animation: eqBounce 0.74s ease-in-out 0.28s infinite;
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .animate-view-enter {
+    .animate-view-enter,
+    .skeleton-shimmer::after,
+    .word-hold-bar::after,
+    .eq-bar-playing-1,
+    .eq-bar-playing-2,
+    .eq-bar-playing-3 {
       animation: none !important;
     }
   }

@@ -412,7 +412,7 @@ export const QuranCenterpiece: React.FC<QuranCenterpieceProps> = ({
                         : 'text-neutral-600 dark:text-neutral-400'
                     }`}
                   >
-                    Amiri Quran
+                    Amiri
                   </button>
                   <button
                     onClick={() => onUpdateProfile({ calligraphyFont: 'scheherazade' })}
@@ -423,6 +423,16 @@ export const QuranCenterpiece: React.FC<QuranCenterpieceProps> = ({
                     }`}
                   >
                     Scheherazade
+                  </button>
+                  <button
+                    onClick={() => onUpdateProfile({ calligraphyFont: 'indopak' })}
+                    className={`flex-1 py-1 rounded text-xs font-medium transition-colors ${
+                      profile.calligraphyFont === 'indopak'
+                        ? 'bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 shadow-2xs'
+                        : 'text-neutral-600 dark:text-neutral-400'
+                    }`}
+                  >
+                    Indo-Pak
                   </button>
                 </div>
               </div>
@@ -641,7 +651,11 @@ export const QuranCenterpiece: React.FC<QuranCenterpieceProps> = ({
                 <div className="py-3 text-right" dir="rtl">
                   <p
                     className={`${
-                      profile.calligraphyFont === 'scheherazade' ? 'font-scheherazade' : 'font-quran'
+                      profile.calligraphyFont === 'indopak'
+                        ? 'font-indopak'
+                        : profile.calligraphyFont === 'scheherazade'
+                        ? 'font-scheherazade'
+                        : 'font-quran'
                     } text-neutral-950 dark:text-neutral-100 font-normal leading-[2.3] select-text transition-all ${getArabicGlowClass()}`}
                     style={{ fontSize: `${profile.arabicFontSize}px` }}
                   >

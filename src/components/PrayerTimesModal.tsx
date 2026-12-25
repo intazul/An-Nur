@@ -564,7 +564,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               </button>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+            <div className="flex flex-wrap items-center gap-1.5 pb-0.5">
               {(['Hanafi', 'Shafii', 'Maliki', 'Hanbali', 'Jafari'] as PrayerSchool[]).map((sKey) => {
                 const meta = PRAYER_SCHOOL_META[sKey];
                 const isActive = school === sKey;
@@ -572,7 +572,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                   <button
                     key={sKey}
                     onClick={() => handleSchoolChange(sKey)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap transition-all active:scale-95 shrink-0 ${
+                    className={`min-h-[36px] px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all active:scale-95 ${
                       isActive
                         ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black dark:border-[#D4AF37] shadow-2xs ring-1 ring-[#D4AF37]'
                         : 'bg-white dark:bg-neutral-900 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white'
@@ -593,16 +593,16 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
             </p>
 
             {showSchoolComparison && (
-              <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 overflow-x-auto">
-                <table className="w-full text-[10.5px] font-mono tabular-nums text-left">
+              <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800">
+                <table className="w-full table-fixed text-[10px] sm:text-[10.5px] font-mono tabular-nums text-left">
                   <thead>
                     <tr className="text-neutral-500 dark:text-neutral-400 border-b border-neutral-200 dark:border-neutral-800">
-                      <th className="py-1.5 pr-2 font-sans font-bold">School</th>
-                      <th className="py-1.5 px-1">Fajr</th>
-                      <th className="py-1.5 px-1">Dhuhr</th>
-                      <th className="py-1.5 px-1">Asr</th>
-                      <th className="py-1.5 px-1">Maghrib</th>
-                      <th className="py-1.5 pl-1">Isha</th>
+                      <th className="py-1.5 pr-1 font-sans font-bold w-[22%]">School</th>
+                      <th className="py-1.5 px-0.5">Fajr</th>
+                      <th className="py-1.5 px-0.5">Dhuhr</th>
+                      <th className="py-1.5 px-0.5">Asr</th>
+                      <th className="py-1.5 px-0.5">Maghrib</th>
+                      <th className="py-1.5 pl-0.5">Isha</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -622,16 +622,16 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                               : 'hover:bg-neutral-100 dark:hover:bg-neutral-900 text-neutral-700 dark:text-neutral-300'
                           }`}
                         >
-                          <td className="py-1.5 pr-2 font-sans whitespace-nowrap">
+                          <td className="py-1.5 pr-1 font-sans truncate">
                             {row.meta.shortName}
                           </td>
-                          <td className="py-1.5 px-1 whitespace-nowrap">{findTime('fajr')}</td>
-                          <td className="py-1.5 px-1 whitespace-nowrap">{findTime('dhuhr')}</td>
-                          <td className="py-1.5 px-1 whitespace-nowrap font-bold text-[#9A7214] dark:text-[#E5C158]">
+                          <td className="py-1.5 px-0.5 truncate">{findTime('fajr')}</td>
+                          <td className="py-1.5 px-0.5 truncate">{findTime('dhuhr')}</td>
+                          <td className="py-1.5 px-0.5 truncate font-bold text-[#9A7214] dark:text-[#E5C158]">
                             {findTime('asr')}
                           </td>
-                          <td className="py-1.5 px-1 whitespace-nowrap">{findTime('maghrib')}</td>
-                          <td className="py-1.5 pl-1 whitespace-nowrap">{findTime('isha')}</td>
+                          <td className="py-1.5 px-0.5 truncate">{findTime('maghrib')}</td>
+                          <td className="py-1.5 pl-0.5 truncate">{findTime('isha')}</td>
                         </tr>
                       );
                     })}
@@ -737,7 +737,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
               </div>
 
               {/* Region Filter Pills */}
-              <div className="flex gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+              <div className="flex flex-wrap gap-1.5 pb-1">
                 {REGION_FILTERS.map((reg) => (
                   <button
                     key={reg}
@@ -745,7 +745,7 @@ export const PrayerTimesModal: React.FC<PrayerTimesModalProps> = ({
                       setSelectedRegion(reg);
                       setSelectedCountryFilter('All');
                     }}
-                    className={`shrink-0 px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition-all ${
+                    className={`px-2.5 py-1 rounded-lg text-[10.5px] font-bold border transition-all ${
                       selectedRegion === reg
                         ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white'
                         : 'bg-white text-neutral-700 border-neutral-300 dark:bg-neutral-900 dark:text-neutral-300 dark:border-neutral-700'

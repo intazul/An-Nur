@@ -97,93 +97,154 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
     reader.readAsText(file);
   };
 
+  const activePaperTheme = profile.paperTheme || (darkMode ? 'obsidian' : 'light');
+
+  const selectPaperTheme = (mode: 'light' | 'ivory' | 'obsidian' | 'midnight') => {
+    const wantsDark = mode === 'obsidian' || mode === 'midnight';
+    onUpdateProfile({ paperTheme: mode });
+    if (wantsDark !== darkMode) {
+      onToggleDarkMode();
+    }
+  };
+
   return (
-    <div className="fixed inset-0 z-50 max-w-md w-full mx-auto bg-white dark:bg-black flex flex-col h-full animate-in fade-in duration-200 select-none safe-top-zone safe-bottom-zone">
-      {/* 1. Android Top App Bar for Settings Tab */}
-      <div className="px-4 py-3.5 border-b border-black/10 dark:border-white/15 flex items-center justify-between bg-white dark:bg-black shrink-0">
+    <div className="fixed inset-0 z-50 max-w-2xl w-full mx-auto paper-canvas flex flex-col h-full animate-in fade-in duration-200 select-none safe-top-zone safe-bottom-zone">
+      {/* 1. Calm Top App Bar for Settings */}
+      <div className="px-4 sm:px-5 py-3.5 border-b border-[var(--paper-border)] flex items-center justify-between paper-surface shrink-0">
         <button
           onClick={onClose}
-          className="flex items-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-black text-white dark:bg-white dark:text-black transition-transform font-bold text-xs active:scale-95"
+          className="flex items-center gap-1.5 py-2 px-3 rounded-xl border border-[var(--paper-border)] paper-canvas text-[var(--paper-ink)] font-medium text-xs active:scale-95 transition-transform"
           aria-label="Back to App"
         >
-          <ArrowLeft className="w-4 h-4 stroke-[2.5]" />
+          <ArrowLeft className="w-4 h-4 stroke-[1.75]" />
           <span>Back</span>
         </button>
 
         <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-black dark:text-white" />
-          <h1 className="text-base font-bold text-black dark:text-white font-cinzel tracking-tight">
+          <Sliders className="w-4 h-4 stroke-[1.75] text-[var(--paper-ink)]" />
+          <h1 className="text-base font-medium text-[var(--paper-ink)] font-cinzel tracking-tight">
             Settings
           </h1>
         </div>
 
         <button
           onClick={onClose}
-          className="py-1.5 px-3 rounded-xl bg-black text-white dark:bg-white dark:text-black font-bold text-xs shadow-xs active:scale-95 transition-all"
+          className="py-2 px-3.5 rounded-xl bg-[#18181B] text-[#FAFAFA] dark:bg-[#F4F4F5] dark:text-[#111113] font-medium text-xs active:scale-95 transition-all"
         >
           Done
         </button>
       </div>
 
-      {/* 2. Scrollable Settings Tab Body */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-6 bg-white dark:bg-black">
-        {/* SECTION 1: High-Contrast Light vs Dark Theme Selection */}
+      {/* 2. Scrollable Settings Body */}
+      <div className="flex-1 overflow-y-auto px-5 py-5 space-y-6 paper-canvas">
+        {/* SECTION 1: 4-Mode Theme & Paper Surface Preview Cards */}
         <div className="space-y-3">
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-black dark:text-white">
-            <Moon className="w-3.5 h-3.5" />
-            <span>Theme & Contrast</span>
+          <div className="flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.12em] text-[var(--paper-muted)]">
+            <Moon className="w-3.5 h-3.5 stroke-[1.75]" />
+            <span>Theme & Paper Mode</span>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            {/* Light Mode Button: Contrasting Black & White */}
-            <button
-              onClick={() => {
-                if (darkMode) onToggleDarkMode();
-              }}
-              className={`p-3.5 rounded-2xl border-2 text-left transition-all ${
-                !darkMode
-                  ? 'border-black bg-black text-white shadow-sm font-bold'
-                  : 'border-neutral-800 bg-neutral-950 text-neutral-300 hover:border-white'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="font-bold text-sm flex items-center gap-1.5">
-                  <Sun className="w-4 h-4" />
-                  Light Mode
-                </span>
-                {!darkMode && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-white" />
-                )}
-              </div>
-              <div className="text-[11px] opacity-85 font-medium leading-tight">
-                Contrasting black buttons with white fonts & crisp white paper
-              </div>
-            </button>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+            {(
+              [
+                {
+                  id: 'light' as const,
+                  label: 'Light',
+                  sub: 'Crisp Gallery',
+                  bg: '#FAFAFA',
+                  card: '#FFFFFF',
+                  line: '#18181B',
+                  accent: '#C59B27',
+                  border: '#E4E4E7',
+                  icon: <Sun className="w-3.5 h-3.5 stroke-[1.75]" />,
+                },
+                {
+                  id: 'ivory' as const,
+                  label: 'Warm Ivory',
+                  sub: 'Mushaf Paper',
+                  bg: '#F6F1E5',
+                  card: '#FCF9F2',
+                  line: '#2A2318',
+                  accent: '#B88D1E',
+                  border: '#E3DAC4',
+                  icon: <BookOpen className="w-3.5 h-3.5 stroke-[1.75]" />,
+                },
+                {
+                  id: 'obsidian' as const,
+                  label: 'Obsidian',
+                  sub: 'Soft Charcoal',
+                  bg: '#0D0D0F',
+                  card: '#16161A',
+                  line: '#F2F2F3',
+                  accent: '#D4AF37',
+                  border: '#27272A',
+                  icon: <Moon className="w-3.5 h-3.5 stroke-[1.75]" />,
+                },
+                {
+                  id: 'midnight' as const,
+                  label: 'Midnight',
+                  sub: 'OLED Pure Black',
+                  bg: '#000000',
+                  card: '#0C0C0E',
+                  line: '#FFFFFF',
+                  accent: '#D4AF37',
+                  border: '#1F1F23',
+                  icon: <Sparkles className="w-3.5 h-3.5 stroke-[1.75]" />,
+                },
+              ]
+            ).map((opt) => {
+              const isSelected = activePaperTheme === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => selectPaperTheme(opt.id)}
+                  className={`p-2.5 rounded-2xl border text-left transition-all active:scale-[0.98] ${
+                    isSelected
+                      ? 'border-[var(--gold-fard)] ring-2 ring-[var(--gold-fard)]/25 paper-surface shadow-sm'
+                      : 'border-[var(--paper-border)] paper-surface opacity-85 hover:opacity-100'
+                  }`}
+                >
+                  {/* Live miniature paper swatch */}
+                  <div
+                    className="h-12 w-full rounded-xl p-2 mb-2 flex flex-col justify-between border"
+                    style={{ backgroundColor: opt.bg, borderColor: opt.border }}
+                    aria-hidden="true"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="h-1.5 w-8 rounded-full opacity-85"
+                        style={{ backgroundColor: opt.line }}
+                      />
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: opt.accent }}
+                      />
+                    </div>
+                    <div
+                      className="rounded-md px-1.5 py-1 flex flex-col gap-1 border"
+                      style={{ backgroundColor: opt.card, borderColor: opt.border }}
+                    >
+                      <span className="h-1 w-full rounded-full opacity-35" style={{ backgroundColor: opt.line }} />
+                      <span className="h-1 w-2/3 rounded-full opacity-20" style={{ backgroundColor: opt.line }} />
+                    </div>
+                  </div>
 
-            {/* Dark Mode Button: Obsidian & White */}
-            <button
-              onClick={() => {
-                if (!darkMode) onToggleDarkMode();
-              }}
-              className={`p-3.5 rounded-2xl border-2 text-left transition-all ${
-                darkMode
-                  ? 'border-white bg-white text-black shadow-sm font-bold'
-                  : 'border-neutral-200 bg-white text-neutral-800 hover:border-black'
-              }`}
-            >
-              <div className="flex items-center justify-between mb-1">
-                <span className="font-bold text-sm flex items-center gap-1.5">
-                  <Moon className="w-4 h-4" />
-                  Night Mode
-                </span>
-                {darkMode && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-black" />
-                )}
-              </div>
-              <div className="text-[11px] opacity-85 font-medium leading-tight">
-                Pure black canvas with contrasting white buttons & black fonts
-              </div>
-            </button>
+                  <div className="flex items-center justify-between gap-1 text-[var(--paper-ink)]">
+                    <span className="font-medium text-[12px] truncate flex items-center gap-1">
+                      {opt.icon}
+                      {opt.label}
+                    </span>
+                    {isSelected && (
+                      <Check className="w-3.5 h-3.5 stroke-[2] text-[var(--gold-fard)] shrink-0" />
+                    )}
+                  </div>
+                  <div className="text-[10px] text-[var(--paper-muted)] truncate mt-0.5">
+                    {opt.sub}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -296,56 +357,86 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
             <span>Reading Format Layout</span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             {/* 1. Mushaf Mode */}
             <button
+              type="button"
               onClick={() => onUpdateProfile({ readingLayout: 'paragraph' })}
-              className={`p-3 rounded-2xl border-2 text-left transition-all ${
+              className={`p-3.5 rounded-2xl border text-left transition-all active:scale-[0.98] ${
                 profile.readingLayout === 'paragraph'
-                  ? 'border-black dark:border-white bg-black text-white dark:bg-white dark:text-black shadow-md font-bold'
-                  : 'border-neutral-300 dark:border-neutral-800 bg-neutral-100 dark:bg-neutral-900 text-black dark:text-neutral-300 font-medium hover:border-black'
+                  ? 'border-[var(--gold-fard)] ring-2 ring-[var(--gold-fard)]/20 paper-surface shadow-sm'
+                  : 'border-[var(--paper-border)] paper-surface opacity-85 hover:opacity-100'
               }`}
             >
-              <div className="font-bold text-sm mb-1">Mushaf Pages</div>
-              <div className="text-[11px] opacity-85 leading-tight">
-                Pure Arabic calligraphy page-by-page sliding with Tajweed signs
+              {/* Wireframe mini preview */}
+              <div className="h-10 rounded-xl bg-[var(--paper-subtle)] border border-[var(--paper-border)] p-2 mb-2.5 flex flex-col justify-center gap-1" aria-hidden="true">
+                <span className="h-1 w-full rounded-full bg-[var(--paper-ink)]/45" />
+                <span className="h-1 w-full rounded-full bg-[var(--paper-ink)]/30" />
+                <span className="h-1 w-4/5 ml-auto rounded-full bg-[var(--gold-fard)]/65" />
+              </div>
+              <div className="flex items-center justify-between gap-1 mb-0.5">
+                <span className="font-medium text-[13px] text-[var(--paper-ink)]">Mushaf Pages</span>
+                {profile.readingLayout === 'paragraph' && <Check className="w-3.5 h-3.5 text-[var(--gold-fard)] stroke-[2]" />}
+              </div>
+              <div className="text-[11px] text-[var(--paper-muted)] leading-snug">
+                Continuous Arabic calligraphy flow with Tajweed signs
               </div>
             </button>
 
             {/* 2. Thematic Paragraph Study Mode */}
             <button
+              type="button"
               onClick={() => onUpdateProfile({ readingLayout: 'thematic' })}
-              className={`p-3 rounded-2xl border-2 text-left transition-all ${
+              className={`p-3.5 rounded-2xl border text-left transition-all active:scale-[0.98] ${
                 profile.readingLayout === 'thematic'
-                  ? 'border-black dark:border-white bg-black text-white dark:bg-white dark:text-black font-bold'
-                  : 'border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 text-black dark:text-neutral-300 font-medium hover:border-black'
+                  ? 'border-[var(--gold-fard)] ring-2 ring-[var(--gold-fard)]/20 paper-surface shadow-sm'
+                  : 'border-[var(--paper-border)] paper-surface opacity-85 hover:opacity-100'
               }`}
             >
-              <div className="font-bold text-sm mb-1">Thematic Study</div>
-              <div className="text-[11px] opacity-85 leading-tight">
-                One paragraph per slide with specific topic name, questions & small noticeable text
+              <div className="h-10 rounded-xl bg-[var(--paper-subtle)] border border-[var(--paper-border)] p-2 mb-2.5 flex flex-col justify-between" aria-hidden="true">
+                <span className="h-1 w-10 mx-auto rounded-full bg-[var(--gold-fard)]/75" />
+                <div className="space-y-1">
+                  <span className="h-1 w-full block rounded-full bg-[var(--paper-ink)]/40" />
+                  <span className="h-1 w-3/4 block rounded-full bg-[var(--paper-ink)]/22" />
+                </div>
+              </div>
+              <div className="flex items-center justify-between gap-1 mb-0.5">
+                <span className="font-medium text-[13px] text-[var(--paper-ink)]">Thematic Study</span>
+                {profile.readingLayout === 'thematic' && <Check className="w-3.5 h-3.5 text-[var(--gold-fard)] stroke-[2]" />}
+              </div>
+              <div className="text-[11px] text-[var(--paper-muted)] leading-snug">
+                Topic-grouped paragraphs with reflective inquiry questions
               </div>
             </button>
 
             {/* 3. Verse Cards Mode */}
             <button
+              type="button"
               onClick={() => onUpdateProfile({ readingLayout: 'cards' })}
-              className={`p-3 rounded-2xl border-2 text-left transition-all ${
+              className={`p-3.5 rounded-2xl border text-left transition-all active:scale-[0.98] ${
                 profile.readingLayout === 'cards'
-                  ? 'border-black dark:border-white bg-black text-white dark:bg-white dark:text-black font-bold'
-                  : 'border-neutral-300 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 text-black dark:text-neutral-300 font-medium hover:border-black'
+                  ? 'border-[var(--gold-fard)] ring-2 ring-[var(--gold-fard)]/20 paper-surface shadow-sm'
+                  : 'border-[var(--paper-border)] paper-surface opacity-85 hover:opacity-100'
               }`}
             >
-              <div className="font-bold text-sm mb-1">Verse Slides</div>
-              <div className="text-[11px] opacity-85 leading-tight">
-                Verse-by-verse sliding with large translations & related Hadith
+              <div className="h-10 rounded-xl bg-[var(--paper-subtle)] border border-[var(--paper-border)] p-2 mb-2.5 flex flex-col justify-between" aria-hidden="true">
+                <span className="h-1.5 w-3/4 ml-auto rounded-full bg-[var(--paper-ink)]/55" />
+                <span className="h-1 w-full rounded-full bg-[var(--paper-ink)]/25" />
+                <span className="h-1 w-5 mx-auto rounded-full bg-[var(--gold-fard)]/75" />
+              </div>
+              <div className="flex items-center justify-between gap-1 mb-0.5">
+                <span className="font-medium text-[13px] text-[var(--paper-ink)]">Verse Slides</span>
+                {profile.readingLayout === 'cards' && <Check className="w-3.5 h-3.5 text-[var(--gold-fard)] stroke-[2]" />}
+              </div>
+              <div className="text-[11px] text-[var(--paper-muted)] leading-snug">
+                Verse-by-verse slides with word audio, Tafsir & Hadith
               </div>
             </button>
           </div>
 
           {/* Thematic Study Layout Indicator */}
           {profile.readingLayout === 'thematic' && (
-            <div className="space-y-2 p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60">
+            <div className="space-y-2 pt-3 pb-1 border-t border-[var(--paper-border)]">
               <div className="flex items-center justify-between text-xs font-bold text-black dark:text-white">
                 <span>Thematic Study Style</span>
                 <span className="px-2 py-0.5 rounded-md bg-black text-white dark:bg-white dark:text-black text-[10px] font-bold">
@@ -360,7 +451,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
 
           {/* Cards Layout Indicator */}
           {profile.readingLayout === 'cards' && (
-            <div className="space-y-2 p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60">
+            <div className="space-y-2 pt-3 pb-1 border-t border-[var(--paper-border)]">
               <div className="flex items-center justify-between text-xs font-bold text-black dark:text-white">
                 <span>Verse Slides Style</span>
                 <span className="px-2 py-0.5 rounded-md bg-black text-white dark:bg-white dark:text-black text-[10px] font-bold">
@@ -375,7 +466,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
 
           {/* Mushaf Page Turn Style Indicator */}
           {profile.readingLayout === 'paragraph' && (
-            <div className="space-y-3 p-4 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60">
+            <div className="space-y-3 pt-3.5 pb-1 border-t border-[var(--paper-border)]">
               <div className="flex items-center justify-between text-xs font-bold text-black dark:text-white">
                 <span>Page Turn Style</span>
                 <span className="px-2 py-0.5 rounded-md bg-black text-white dark:bg-white dark:text-black text-[10px] font-bold">
@@ -418,7 +509,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
           )}
 
           {/* Tajweed Stopping Signs Guidance Toggle */}
-          <div className="flex items-center justify-between p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60">
+          <div className="flex items-center justify-between pt-3 pb-1 border-t border-[var(--paper-border)]">
             <div className="pr-2">
               <div className="text-sm font-bold text-black dark:text-white">
                 Highlight Stopping Rules (مـ, قلى, ج, لا, ۩)
@@ -456,7 +547,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
 
           <div className="space-y-2.5">
             {/* Regional Language Mutually Exclusive Selector (Urdu OR Assamese, Never Both) */}
-            <div className="p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 space-y-2.5">
+            <div className="pt-3 pb-1 border-t border-[var(--paper-border)] space-y-2.5">
               <div>
                 <div className="text-sm font-bold text-black dark:text-white">
                   Regional Translation & Tafseer
@@ -520,7 +611,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
             </div>
 
             {/* English Translation Toggle */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60">
+            <div className="flex items-center justify-between pt-3 pb-1 border-t border-[var(--paper-border)]">
               <div className="pr-2">
                 <div className="text-sm font-bold text-black dark:text-white">
                   English Translation
@@ -547,7 +638,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
             </div>
 
             {/* Tafsir Commentary Toggle */}
-            <div className="flex items-center justify-between p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60">
+            <div className="flex items-center justify-between pt-3 pb-1 border-t border-[var(--paper-border)]">
               <div className="pr-2">
                 <div className="text-sm font-bold text-black dark:text-white">
                   Tafsir Commentary Preview
@@ -610,7 +701,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
             Font Sizing & Traditional Script
           </div>
 
-          <div className="p-4 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 space-y-4 text-xs">
+          <div className="pt-3.5 pb-1 border-t border-[var(--paper-border)] space-y-4 text-xs">
             {/* Arabic Size Slider */}
             <div className="space-y-1.5">
               <div className="flex justify-between font-bold text-black dark:text-neutral-200">
@@ -650,30 +741,83 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
             </div>
 
             {/* Calligraphy Script Selection */}
-            <div className="pt-2 border-t border-black/10 dark:border-neutral-800">
-              <div className="font-bold text-black dark:text-white mb-2">
-                Calligraphy Style
+            <div className="pt-2 border-t border-black/10 dark:border-neutral-800 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-black dark:text-white">
+                  Arabic Script Style
+                </span>
+                <span className="text-[10px] font-semibold text-neutral-500 dark:text-neutral-400">
+                  Applies across app
+                </span>
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-2.5">
                 <button
+                  type="button"
                   onClick={() => onUpdateProfile({ calligraphyFont: 'amiri' })}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                  className={`py-3 px-2 rounded-2xl text-center border transition-all space-y-1 active:scale-[0.98] ${
                     profile.calligraphyFont === 'amiri'
-                      ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white shadow-xs'
-                      : 'bg-white dark:bg-neutral-800 text-black dark:text-neutral-300 border-neutral-300 dark:border-neutral-700'
+                      ? 'border-[var(--gold-fard)] ring-2 ring-[var(--gold-fard)]/20 paper-surface text-[var(--paper-ink)] shadow-sm'
+                      : 'border-[var(--paper-border)] paper-canvas text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
                   }`}
                 >
-                  Amiri Quran
+                  <div
+                    dir="rtl"
+                    style={{ fontFamily: "'Amiri Quran', 'Amiri', serif" }}
+                    className="text-lg leading-relaxed font-normal text-[var(--paper-ink)]"
+                  >
+                    بِسْمِ ٱللَّهِ
+                  </div>
+                  <div className="text-[11px] font-medium leading-tight flex items-center justify-center gap-1">
+                    <span>Uthmani</span>
+                    {profile.calligraphyFont === 'amiri' && <Check className="w-3 h-3 text-[var(--gold-fard)] stroke-[2]" />}
+                  </div>
+                  <div className="text-[9.5px] opacity-70">Amiri Quran</div>
                 </button>
+
                 <button
+                  type="button"
                   onClick={() => onUpdateProfile({ calligraphyFont: 'scheherazade' })}
-                  className={`py-2 px-3 rounded-xl text-xs font-bold border transition-colors ${
+                  className={`py-3 px-2 rounded-2xl text-center border transition-all space-y-1 active:scale-[0.98] ${
                     profile.calligraphyFont === 'scheherazade'
-                      ? 'bg-black text-white border-black dark:bg-white dark:text-black dark:border-white shadow-xs'
-                      : 'bg-white dark:bg-neutral-800 text-black dark:text-neutral-300 border-neutral-300 dark:border-neutral-700'
+                      ? 'border-[var(--gold-fard)] ring-2 ring-[var(--gold-fard)]/20 paper-surface text-[var(--paper-ink)] shadow-sm'
+                      : 'border-[var(--paper-border)] paper-canvas text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
                   }`}
                 >
-                  Scheherazade New
+                  <div
+                    dir="rtl"
+                    style={{ fontFamily: "'Scheherazade New', serif" }}
+                    className="text-lg leading-relaxed font-normal text-[var(--paper-ink)]"
+                  >
+                    بِسْمِ اللَّهِ
+                  </div>
+                  <div className="text-[11px] font-medium leading-tight flex items-center justify-center gap-1">
+                    <span>Madani</span>
+                    {profile.calligraphyFont === 'scheherazade' && <Check className="w-3 h-3 text-[var(--gold-fard)] stroke-[2]" />}
+                  </div>
+                  <div className="text-[9.5px] opacity-70">Scheherazade</div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onUpdateProfile({ calligraphyFont: 'indopak' })}
+                  className={`py-3 px-2 rounded-2xl text-center border transition-all space-y-1 active:scale-[0.98] ${
+                    profile.calligraphyFont === 'indopak'
+                      ? 'border-[var(--gold-fard)] ring-2 ring-[var(--gold-fard)]/20 paper-surface text-[var(--paper-ink)] shadow-sm'
+                      : 'border-[var(--paper-border)] paper-canvas text-[var(--paper-muted)] hover:text-[var(--paper-ink)]'
+                  }`}
+                >
+                  <div
+                    dir="rtl"
+                    style={{ fontFamily: "'Lateef', 'Noto Naskh Arabic', serif" }}
+                    className="text-xl leading-relaxed font-normal text-[var(--paper-ink)]"
+                  >
+                    بِسْمِ اللّٰهِ
+                  </div>
+                  <div className="text-[11px] font-medium leading-tight flex items-center justify-center gap-1">
+                    <span>Indo-Pak</span>
+                    {profile.calligraphyFont === 'indopak' && <Check className="w-3 h-3 text-[var(--gold-fard)] stroke-[2]" />}
+                  </div>
+                  <div className="text-[9.5px] opacity-70">South Asian</div>
                 </button>
               </div>
             </div>
@@ -731,7 +875,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
           {(profile.recitationLanguageMode === 'urdu' ||
             profile.recitationLanguageMode === 'both' ||
             profile.recitationLanguageMode === 'arabic_urdu') && (
-            <div className="p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 space-y-2">
+            <div className="pt-3 pb-1 border-t border-[var(--paper-border)] space-y-2">
               <div className="text-xs font-bold text-black dark:text-white flex items-center justify-between">
                 <span>Urdu Translation Reciter (Male)</span>
                 <span className="text-[10px] font-mono font-semibold text-neutral-700 dark:text-neutral-300">
@@ -844,7 +988,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
           </div>
 
           {/* Network Status Badge */}
-          <div className="p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 flex items-center justify-between">
+          <div className="pt-3 pb-1 border-t border-[var(--paper-border)] flex items-center justify-between">
             <div className="flex items-center gap-2">
               {isOnline ? (
                 <Wifi className="w-4 h-4 text-black dark:text-white" />
@@ -893,7 +1037,7 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
           )}
 
           {/* One-Tap Backup & Restore (.json) */}
-          <div className="p-3.5 rounded-2xl border border-black/15 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900/60 space-y-2.5">
+          <div className="pt-3 pb-1 border-t border-[var(--paper-border)] space-y-2.5">
             <div>
               <div className="text-xs font-bold text-black dark:text-white">
                 Portable Backup & Restore (.json)
@@ -968,12 +1112,12 @@ export const AndroidSettingsSheet: React.FC<AndroidSettingsSheetProps> = ({
       </div>
 
       {/* 3. Bottom Action Bar */}
-      <div className="p-4 border-t border-black/10 dark:border-white/15 bg-white dark:bg-black shrink-0">
+      <div className="p-4 border-t border-[var(--paper-border)] paper-surface shrink-0">
         <button
           onClick={onClose}
-          className="w-full h-14 rounded-2xl bg-black text-white hover:bg-neutral-900 dark:bg-white dark:text-black dark:hover:bg-neutral-100 font-bold text-sm shadow-lg transition-all active:scale-[0.98] flex items-center justify-center gap-2"
+          className="w-full h-12 rounded-2xl bg-[#18181B] text-[#FAFAFA] hover:opacity-92 dark:bg-[#F4F4F5] dark:text-[#111113] font-medium text-sm shadow-sm transition-all active:scale-[0.98] flex items-center justify-center gap-2"
         >
-          <Check className="w-4 h-4 stroke-[3]" />
+          <Check className="w-4 h-4 stroke-[2]" />
           <span>Apply & Save Preferences</span>
         </button>
       </div>

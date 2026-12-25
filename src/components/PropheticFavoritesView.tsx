@@ -13,6 +13,7 @@ import {
   MuhammadFavoriteCategory,
   OTHER_PROPHETS_FAVORITES,
 } from '../data/propheticFavoritesData';
+import { HighlightedText } from './HighlightedText';
 
 interface PropheticFavoritesViewProps {
   onBackToDashboard: () => void;
@@ -171,14 +172,14 @@ export const PropheticFavoritesView: React.FC<PropheticFavoritesViewProps> = ({
             </div>
 
             {/* Category Filter Strip */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            <div className="flex flex-wrap items-center gap-1.5 pb-1">
               {MUHAMMAD_FAVORITE_CATEGORIES.map((cat) => {
                 const active = selectedCategory === cat.id;
                 return (
                   <button
                     key={cat.id}
                     onClick={() => setSelectedCategory(cat.id)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                    className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
                       active
                         ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                         : 'bg-white dark:bg-neutral-950 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300 hover:border-black dark:hover:border-white'
@@ -240,7 +241,7 @@ export const PropheticFavoritesView: React.FC<PropheticFavoritesViewProps> = ({
                     </div>
 
                     <p className="text-xs text-neutral-800 dark:text-neutral-200 leading-relaxed">
-                      {item.description}
+                      <HighlightedText text={item.description} />
                     </p>
 
                     <div className="p-3 rounded-xl bg-neutral-50 dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 space-y-1.5">
@@ -249,14 +250,14 @@ export const PropheticFavoritesView: React.FC<PropheticFavoritesViewProps> = ({
                         <span>Why It Was Beloved</span>
                       </div>
                       <p className="text-xs text-black dark:text-white leading-relaxed">
-                        {item.whyBeloved}
+                        <HighlightedText text={item.whyBeloved} />
                       </p>
                     </div>
 
                     <div className="pt-1 flex flex-col gap-1.5 text-[11px]">
                       <div className="text-neutral-600 dark:text-neutral-400">
                         <strong className="text-black dark:text-white">Practice Today:</strong>{' '}
-                        {item.dailyPracticeTip}
+                        <HighlightedText text={item.dailyPracticeTip} />
                       </div>
 
                       <div className="flex items-center justify-between gap-2 pt-1 border-t border-neutral-200/70 dark:border-neutral-800/70">
@@ -286,11 +287,11 @@ export const PropheticFavoritesView: React.FC<PropheticFavoritesViewProps> = ({
           </>
         ) : (
           <>
-            {/* Other Prophets Horizontal Selector */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+            {/* Other Prophets Selector */}
+            <div className="flex flex-wrap items-center gap-1.5 pb-1">
               <button
                 onClick={() => setSelectedProphetId('all')}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
                   selectedProphetId === 'all'
                     ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                     : 'bg-white dark:bg-neutral-950 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -308,7 +309,7 @@ export const PropheticFavoritesView: React.FC<PropheticFavoritesViewProps> = ({
                   <button
                     key={p.id}
                     onClick={() => setSelectedProphetId(p.id)}
-                    className={`min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold whitespace-nowrap shrink-0 transition-all ${
+                    className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs font-bold transition-all ${
                       active
                         ? 'bg-black text-white border-[#D4AF37] dark:bg-white dark:text-black'
                         : 'bg-white dark:bg-neutral-950 border-neutral-300 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300'
@@ -364,7 +365,7 @@ export const PropheticFavoritesView: React.FC<PropheticFavoritesViewProps> = ({
                     </div>
 
                     <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                      {prophet.summary}
+                      <HighlightedText text={prophet.summary} />
                     </p>
 
                     <div className="px-3 py-2 rounded-xl bg-[#FFF9E6] dark:bg-[#1E1807] border border-[#D4AF37]/40 text-xs">
@@ -372,7 +373,7 @@ export const PropheticFavoritesView: React.FC<PropheticFavoritesViewProps> = ({
                         Signature Beloved Habit
                       </span>
                       <span className="font-semibold text-black dark:text-white">
-                        {prophet.signatureDuaOrHabit}
+                        <HighlightedText text={prophet.signatureDuaOrHabit} />
                       </span>
                     </div>
 
@@ -403,7 +404,7 @@ export const PropheticFavoritesView: React.FC<PropheticFavoritesViewProps> = ({
                           </div>
 
                           <p className="text-xs text-neutral-700 dark:text-neutral-300 leading-relaxed">
-                            {fav.detail}
+                            <HighlightedText text={fav.detail} />
                           </p>
 
                           <div className="flex items-center justify-between gap-2 pt-1 text-[10.5px]">

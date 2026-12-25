@@ -14,7 +14,10 @@ import {
   ScrollText,
   Sparkles,
 } from 'lucide-react';
-import { ChronologicalRevelationNode } from '../data/chronologicalRevelationTimeline';
+import {
+  ChronologicalRevelationNode,
+  getChronologicalRevelationTimeline,
+} from '../data/chronologicalRevelationTimeline';
 import { Ayah, SurahDetail, UserProfileData } from '../types/quran';
 import { getCachedSurahSync, getSurahFromIdb } from '../utils/offlineQuranStore';
 import { getCachedVerseTafsirSync, getVerseTafsirOffline } from '../utils/offlineTafsirStore';
@@ -22,10 +25,13 @@ import { getPreciseVerseTafsir } from '../utils/verseTafsir';
 import { getRelatedHadith } from '../utils/hadithDatabase';
 import { transliterateUrduToRoman } from '../utils/urduTransliteration';
 import { WordInspectorPanel } from './WordInspectorPanel';
+import { HighlightedText } from './HighlightedText';
+import { buildDeepNoteTafsir } from '../utils/deepTafsirStudy';
+import { DeepNoteTafsirSection } from './DeepNoteTafsirSection';
 
 interface RevelationVerseDetailViewProps {
   node: ChronologicalRevelationNode;
-  allNodes: ChronologicalRevelationNode[];
+  allNodes?: ChronologicalRevelationNode[];
   profile: UserProfileData;
   onBackToTimeline: () => void;
   onSelectNode: (node: ChronologicalRevelationNode) => void;
@@ -35,13 +41,17 @@ interface RevelationVerseDetailViewProps {
 
 export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps> = ({
   node,
-  allNodes,
+  allNodes: providedNodes,
   profile,
   onBackToTimeline,
   onSelectNode,
   onOpenInReader,
   onPlayAyahInReciter,
 }) => {
+  const allNodes = React.useMemo(
+    () => providedNodes || getChronologicalRevelationTimeline(),
+    [providedNodes]
+  );
   const [surahDetail, setSurahDetail] = useState<SurahDetail | null>(() =>
     getCachedSurahSync(node.surahNumber)
   );
@@ -298,13 +308,13 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                <div className="flex flex-wrap items-center gap-1.5 py-0.5">
                   {spanAyahs.map((a) => (
                     <button
                       key={a.numberInSurah}
                       type="button"
                       onClick={() => setActiveAyahNum(a.numberInSurah)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 tabular-nums transition-all ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums transition-all ${
                         activeAyahNum === a.numberInSurah
                           ? 'bg-[#D4AF37] text-black'
                           : 'bg-neutral-100 dark:bg-neutral-900 text-neutral-700 dark:text-neutral-300 border border-black/10 dark:border-white/15'
@@ -333,7 +343,9 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                         <p
                           dir="rtl"
                           className={`${
-                            profile.calligraphyFont === 'scheherazade'
+                            profile.calligraphyFont === 'indopak'
+                              ? 'font-indopak'
+                              : profile.calligraphyFont === 'scheherazade'
                               ? 'font-scheherazade'
                               : 'font-quran'
                           } text-xl sm:text-2xl leading-[2.25] [letter-spacing:0] font-bold text-black dark:text-white text-right select-text`}
@@ -348,7 +360,7 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                           <span className="font-bold text-[#8F680C] dark:text-[#F3D578] tabular-nums mr-1.5">
                             {node.surahNumber}:{ayah.numberInSurah}
                           </span>
-                          {ayah.textEnglish}
+                          <HighlightedText text={ayah.textEnglish} />
                         </p>
 
                         {useAssamese && ayah.textAssamese && (
@@ -403,7 +415,11 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                 <p
                   dir="rtl"
                   className={`${
-                    profile.calligraphyFont === 'scheherazade' ? 'font-scheherazade' : 'font-quran'
+                    profile.calligraphyFont === 'indopak'
+                      ? 'font-indopak'
+                      : profile.calligraphyFont === 'scheherazade'
+                      ? 'font-scheherazade'
+                      : 'font-quran'
                   } text-2xl sm:text-3xl leading-[2.3] [letter-spacing:0] font-bold text-black dark:text-white text-right select-text`}
                 >
                   {activeAyah.textArabic}{' '}
@@ -414,7 +430,7 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
 
                 <div className="pt-2.5 border-t border-black/10 dark:border-white/15 space-y-2">
                   <p className="text-sm sm:text-[15px] text-black dark:text-neutral-100 font-book-serif leading-relaxed select-text">
-                    {activeAyah.textEnglish}
+                    <HighlightedText text={activeAyah.textEnglish} />
                   </p>
 
                   {useAssamese && activeAyah.textAssamese && (
@@ -484,7 +500,7 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                 Connection — Why These Verses Came:
               </span>
               <p className="text-neutral-800 dark:text-neutral-200 select-text">
-                {node.whyRevealedConnection}
+                <HighlightedText text={node.whyRevealedConnection} />
               </p>
             </div>
 
@@ -493,7 +509,7 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                 What Was Happening at That Moment:
               </span>
               <p className="text-neutral-900 dark:text-neutral-100 select-text">
-                {node.whatWasHappening}
+                <HighlightedText text={node.whatWasHappening} />
               </p>
             </div>
 
@@ -528,7 +544,7 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
               <span>Revelation Hadith Account</span>
             </span>
             <p className="text-xs sm:text-[13.5px] font-book-serif italic text-neutral-900 dark:text-neutral-100 leading-relaxed select-text">
-              {node.hadithNarration}
+              <HighlightedText text={node.hadithNarration} />
             </p>
           </div>
 
@@ -543,7 +559,7 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                 </span>
               </div>
               <p className="text-xs sm:text-[13.5px] font-book-serif italic text-neutral-900 dark:text-neutral-100 leading-relaxed select-text">
-                "{relatedHadith.textEnglish}"
+                "<HighlightedText text={relatedHadith.textEnglish} />"
               </p>
               {useUrdu && relatedHadith.textUrdu && (
                 <p className="text-xs text-neutral-800 dark:text-neutral-200 font-book-serif leading-relaxed">
@@ -551,7 +567,7 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                 </p>
               )}
               <p className="text-[11px] text-neutral-700 dark:text-neutral-300 font-medium pt-1 border-t border-black/10 dark:border-white/10">
-                <strong>Connection:</strong> {relatedHadith.relevance}
+                <strong>Connection:</strong> <HighlightedText text={relatedHadith.relevance} />
               </p>
             </div>
           )}
@@ -569,19 +585,29 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
             {isLoadingTafsir && <Loader2 className="w-4 h-4 animate-spin text-neutral-500" />}
           </div>
 
-          {preciseTafsir && (
-            <div className="p-3 rounded-xl bg-neutral-100 dark:bg-neutral-900 border border-black/10 dark:border-white/15 space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 block">
-                Core Meaning:
-              </span>
-              <p className="text-xs sm:text-[13px] font-bold text-black dark:text-white leading-relaxed">
-                {preciseTafsir.summary}
-              </p>
-            </div>
-          )}
+          {preciseTafsir && (() => {
+            const deepStudy = buildDeepNoteTafsir({
+              surahNumber: node.surahNumber,
+              ayahNumber: activeAyahNum,
+              surahNameEnglish: node.surahNameEnglish,
+              verseEnglish: activeAyah?.textEnglish || node.studyInsight || '',
+              tafsir: preciseTafsir,
+              ibnKathirEn,
+              hadith: relatedHadith,
+            });
+            return (
+              <DeepNoteTafsirSection
+                study={deepStudy}
+                onNavigateToAyah={(sNum, aNum) => onOpenInReader(sNum, aNum)}
+              />
+            );
+          })()}
 
-          <div className="text-sm sm:text-[15px] text-neutral-900 dark:text-neutral-200 font-book-serif leading-relaxed whitespace-pre-line select-text">
-            {ibnKathirEn || preciseTafsir?.explanation || 'Loading Tafsir commentary...'}
+          <div className="text-sm sm:text-[15px] text-neutral-900 dark:text-neutral-200 font-book-serif leading-[1.85] whitespace-pre-line select-text pt-1 border-t border-black/10 dark:border-white/10">
+            <span className="text-[10px] font-sans-ui font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 block mb-1.5">
+              Full Classical Commentary (Imam Ibn Kathir):
+            </span>
+            <HighlightedText text={ibnKathirEn || preciseTafsir?.explanation || 'Loading Tafsir commentary...'} />
           </div>
 
           {useAssamese && (regionalTafsir || preciseTafsir?.assameseExplanation) && (
@@ -601,7 +627,7 @@ export const RevelationVerseDetailView: React.FC<RevelationVerseDetailViewProps>
                 Tafsir Ibn Kathir (Urdu Roman Transliteration):
               </span>
               <p className="font-book-serif text-sm text-black dark:text-white font-medium leading-relaxed whitespace-pre-line select-text">
-                {transliterateUrduToRoman(regionalTafsir || preciseTafsir?.urduExplanation || '')}
+                <HighlightedText text={transliterateUrduToRoman(regionalTafsir || preciseTafsir?.urduExplanation || '')} />
               </p>
             </div>
           )}
